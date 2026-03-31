@@ -1,275 +1,346 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback } from "react";
-import { cn } from "../lib/utils"; // Assuming this is a utility like clsx or classnames
+import React, { useEffect, useRef, useCallback } from "react";
+import { cn } from "../lib/utils";
 
+// ─── Constants ────────────────────────────────────────────────────────────────
+const TICKER_SYMBOLS = [
+  "AAPL","MSFT","GOOGL","AMZN","TSLA","BTC","ETH","CAC40","DAX","SP500",
+  "NVDA","META","JPM","GS","BNP","EURUSD","GBPUSD","XAUUSD","WTI","TOTAL",
+];
+
+const COLORS = {
+  gain:    "#10b981", // emerald
+  gainDim: "rgba(16, 185, 129, ",
+  loss:    "#ef4444", // red
+  lossDim: "rgba(239, 68,  68,  ",
+  grid:    "rgba(16, 185, 129, 0.05)",
+  accent:  "rgba(245, 158, 11,  ", // amber/gold
+};
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+const rnd   = (min, max) => min + Math.random() * (max - min);
+const pick  = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+function makeChartLine(w, h, index) {
+  const isGain = index % 2 === 0;
+  return {
+    yBase:     h * rnd(0.15, 0.85),
+    amplitude: rnd(20, 55),
+    freq:      rnd(0.006, 0.018),
+    freq2:     rnd(0.025, 0.05),
+    speed:     rnd(0.012, 0.028),
+    phase:     rnd(0, Math.PI * 2),
+    color:     isGain
+      ? `${COLORS.gainDim}${rnd(0.25, 0.45)})`
+      : `${COLORS.lossDim}${rnd(0.20, 0.35)})`,
+    lineWidth: rnd(1, 2),
+    glow:      isGain ? COLORS.gain : COLORS.loss,
+  };
+}
+
+function makeCandlestick(w, h, randomY = false) {
+  const isGain = Math.random() > 0.42;
+  const bodyH  = rnd(8, 28);
+  const bodyW  = rnd(5, 12);
+  const wickT  = rnd(4, 14);
+  const wickB  = rnd(4, 14);
+  return {
+    x:      rnd(0, w),
+    y:      randomY ? rnd(-50, h + 50) : h + rnd(20, 60),
+    bodyH, bodyW, wickT, wickB,
+    isGain,
+    speed:  rnd(0.25, 1.0),
+    drift:  rnd(-0.25, 0.25),
+    scale:  rnd(0.7, 1.6),
+    opacity: rnd(0.25, 0.65),
+    spin:   rnd(-0.3, 0.3),
+    angle:  0,
+  };
+}
+
+function makeTicker(w, h, randomY = false) {
+  const symbol   = pick(TICKER_SYMBOLS);
+  const pct      = rnd(-8, 8);
+  const isGain   = pct >= 0;
+  const price    = rnd(10, 5000).toFixed(2);
+  return {
+    x:      rnd(0, w - 120),
+    y:      randomY ? rnd(-20, h + 20) : h + rnd(10, 50),
+    symbol,
+    label:  `${symbol}  ${isGain ? "▲" : "▼"} ${Math.abs(pct).toFixed(2)}%`,
+    price:  `$${price}`,
+    isGain,
+    speed:  rnd(0.18, 0.7),
+    drift:  rnd(-0.15, 0.15),
+    opacity: 0,
+    targetOpacity: rnd(0.18, 0.42),
+    fontSize: rnd(9, 13),
+  };
+}
+
+function makeSpark(w, h) {
+  // A tiny sparkline segment that flies across
+  const segCount = Math.floor(rnd(6, 14));
+  const y0 = rnd(h * 0.05, h * 0.95);
+  const isGain = Math.random() > 0.4;
+  const points = Array.from({ length: segCount }, (_, i) => ({
+    x: (i / (segCount - 1)) * rnd(50, 130),
+    y: y0 + rnd(-20, 20),
+  }));
+  return {
+    x:       rnd(-130, w),
+    y:       0,
+    points,
+    isGain,
+    speed:   rnd(0.4, 1.2),
+    opacity: rnd(0.15, 0.35),
+    done:    false,
+  };
+}
+
+// ─── Component ────────────────────────────────────────────────────────────────
 const AnimatedBubbleParticles = ({
   className,
-  backgroundColor = "#edf3f8", // Default fallback background color
-  particleColor = "#3e82f7",
-  particleSize = 30,
-  spawnInterval = 180,
-  height = "100vh", // Default to 100vh for full viewport height
-  width = "100vw", // Default to 100vw for full viewport width
-  enableGooEffect = true,
-  blurStrength = 12,
+  height      = "100vh",
+  width       = "100vw",
+  zIndex      = 1,
   pauseOnBlur = true,
-  zIndex = 1,
-  friction = { min: 1, max: 2 },
-  scaleRange = { min: 0.4, max: 2.4 },
   children,
+  // Legacy props accepted but unused (for backward-compat with Hero.jsx)
+  backgroundColor,
+  particleColor,
+  particleSize,
+  spawnInterval,
+  enableGooEffect,
+  blurStrength,
+  friction,
+  scaleRange,
 }) => {
   const containerRef = useRef(null);
-  const particlesRef = useRef(null);
-  const animationRef = useRef();
-  const intervalRef = useRef();
-  const particlesArrayRef = useRef([]);
-  const isPausedRef = useRef(false);
-  const [gooId] = useState(() => `goo-${Date.now()}-${Math.random().toString(36).substring(2, 11)}`);
+  const canvasRef    = useRef(null);
+  const animRef      = useRef(null);
+  const pausedRef    = useRef(false);
+  const tickRef      = useRef(0);
 
-  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const stateRef = useRef({
+    chartLines:   [],
+    candlesticks: [],
+    tickers:      [],
+    sparks:       [],
+    w: 0,
+    h: 0,
+  });
 
-  const createParticleElement = useCallback(() => {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.style.cssText =
-      "display: block;" +
-      "width: " +
-      particleSize +
-      "px;" +
-      "height: " +
-      particleSize +
-      "px;" +
-      "position: absolute;" +
-      "transform: translateZ(0px);";
-    svg.setAttribute("viewBox", "0 0 67.4 67.4");
-
-    const circle = document.createElementNS(
-      "http://www.w3.org/2000/svg",
-      "circle"
-    );
-    circle.setAttribute("cx", "33.7");
-    circle.setAttribute("cy", "33.7");
-    circle.setAttribute("r", "33.7");
-    circle.setAttribute("fill", particleColor);
-
-    svg.appendChild(circle);
-    return svg;
-  }, [particleSize, particleColor]);
-
-  const createParticle = useCallback(() => {
-    const element = createParticleElement();
-    if (particlesRef.current) {
-      particlesRef.current.appendChild(element);
-    }
-
-    const x = Math.random() * dimensions.width;
-    const y = dimensions.height + 100;
-    const steps = dimensions.height / 2;
-    const frictionValue =
-      friction.min + Math.random() * (friction.max - friction.min);
-    const scale =
-      scaleRange.min + Math.random() * (scaleRange.max - scaleRange.min);
-    const siner = (dimensions.width / 2.5) * Math.random();
-    const rotationDirection = Math.random() > 0.5 ? "+" : "-";
-
-    element.style.transform =
-      "translateX(" + x + "px) translateY(" + y + "px)";
-
-    return {
-      x,
-      y,
-      vx: 0,
-      vy: 0,
-      scale,
-      rotation: 0,
-      rotationDirection,
-      siner,
-      steps,
-      friction: frictionValue,
-      element,
-    };
-  }, [createParticleElement, dimensions, friction, scaleRange]);
-
-  const updateParticle = (particle) => {
-    particle.y -= particle.friction;
-
-    const left =
-      particle.x +
-      Math.sin((particle.y * Math.PI) / particle.steps) * particle.siner;
-    const top = particle.y;
-    const rotation = particle.rotationDirection + (particle.y + particleSize);
-
-    if (particle.element) {
-      const element = particle.element;
-      element.style.transform =
-        "translateX(" +
-        left +
-        "px) translateY(" +
-        top +
-        "px) scale(" +
-        particle.scale +
-        ") rotate(" +
-        rotation +
-        "deg)";
-    }
-
-    if (particle.y < -particleSize) {
-      if (particle.element && particle.element.parentNode) {
-        particle.element.parentNode.removeChild(particle.element);
-      }
-      return false;
-    }
-
-    return true;
-  };
-
-  const animateRef = useRef();
-
-  const animate = useCallback(() => {
-    if (isPausedRef.current) {
-      animationRef.current = requestAnimationFrame(animateRef.current);
-      return;
-    }
-
-    particlesArrayRef.current =
-      particlesArrayRef.current.filter(updateParticle);
-
-    animationRef.current = requestAnimationFrame(animateRef.current);
-  }, [updateParticle]);
-
-  // Store the animate function in ref
-  useEffect(() => {
-    animateRef.current = animate;
-  }, [animate]);
-
-  const spawnParticle = useCallback(() => {
-    if (!isPausedRef.current && dimensions.width > 0 && dimensions.height > 0) {
-      const particle = createParticle();
-      particlesArrayRef.current.push(particle);
-    }
-  }, [dimensions, createParticle]);
-
-  useEffect(() => {
-    const updateDimensions = () => {
-      if (containerRef.current) {
-        const rect = containerRef.current.getBoundingClientRect();
-        setDimensions({ width: rect.width, height: rect.height });
-      }
-    };
-
-    updateDimensions();
-    window.addEventListener("resize", updateDimensions);
-    return () => window.removeEventListener("resize", updateDimensions);
+  // ── init ──────────────────────────────────────────────────────────────────
+  const init = useCallback((w, h) => {
+    const s = stateRef.current;
+    s.w = w;
+    s.h = h;
+    s.chartLines   = Array.from({ length: 7 },  (_, i) => makeChartLine(w, h, i));
+    s.candlesticks = Array.from({ length: 28 },  () => makeCandlestick(w, h, true));
+    s.tickers      = Array.from({ length: 18 },  () => makeTicker(w, h, true));
+    s.sparks       = Array.from({ length: 6  },  () => makeSpark(w, h));
   }, []);
 
+  // ── draw ──────────────────────────────────────────────────────────────────
+  const draw = useCallback((ctx) => {
+    const s   = stateRef.current;
+    const { w, h } = s;
+    const t   = tickRef.current;
+
+    ctx.clearRect(0, 0, w, h);
+
+    /* ─ Grid ─ */
+    ctx.strokeStyle = COLORS.grid;
+    ctx.lineWidth   = 1;
+    const gSize = 55;
+    for (let x = 0; x < w + gSize; x += gSize) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 0; y < h + gSize; y += gSize) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    /* ─ Chart lines ─ */
+    s.chartLines.forEach((line) => {
+      ctx.save();
+      ctx.shadowColor = line.glow;
+      ctx.shadowBlur  = 8;
+      ctx.strokeStyle = line.color;
+      ctx.lineWidth   = line.lineWidth;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 2) {
+        const y =
+          line.yBase +
+          Math.sin(x * line.freq + line.phase + t * line.speed) * line.amplitude +
+          Math.sin(x * line.freq2 + t * line.speed * 1.4)       * (line.amplitude * 0.35);
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    /* ─ Sparklines ─ */
+    s.sparks = s.sparks.map((sp) => {
+      sp.x += sp.speed;
+      const color = sp.isGain
+        ? `${COLORS.gainDim}${sp.opacity})`
+        : `${COLORS.lossDim}${sp.opacity})`;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth   = 1.2;
+      ctx.translate(sp.x, 0);
+      ctx.beginPath();
+      sp.points.forEach((p, i) => {
+        i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+      });
+      ctx.stroke();
+      ctx.restore();
+      if (sp.x > w + 150) return makeSpark(w, h);
+      return sp;
+    });
+
+    /* ─ Candlesticks ─ */
+    s.candlesticks = s.candlesticks.map((c) => {
+      c.y    -= c.speed;
+      c.x    += c.drift;
+      c.angle += c.spin * 0.02;
+
+      const color = c.isGain
+        ? `${COLORS.gainDim}${c.opacity})`
+        : `${COLORS.lossDim}${c.opacity})`;
+
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.angle);
+      ctx.scale(c.scale, c.scale);
+
+      // Upper wick
+      ctx.strokeStyle = color;
+      ctx.lineWidth   = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, -(c.bodyH / 2) - c.wickT);
+      ctx.lineTo(0, -(c.bodyH / 2));
+      ctx.stroke();
+
+      // Body
+      ctx.shadowColor = c.isGain ? COLORS.gain : COLORS.loss;
+      ctx.shadowBlur  = 6;
+      ctx.fillStyle   = color;
+      ctx.fillRect(-c.bodyW / 2, -c.bodyH / 2, c.bodyW, c.bodyH);
+
+      // Lower wick
+      ctx.shadowBlur  = 0;
+      ctx.strokeStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, c.bodyH / 2);
+      ctx.lineTo(0, c.bodyH / 2 + c.wickB);
+      ctx.stroke();
+
+      ctx.restore();
+
+      if (c.y < -60) return makeCandlestick(w, h, false);
+      return c;
+    });
+
+    /* ─ Tickers ─ */
+    s.tickers = s.tickers.map((tk) => {
+      tk.y += -tk.speed;
+      tk.x += tk.drift;
+      tk.opacity = Math.min(tk.opacity + 0.008, tk.targetOpacity);
+
+      ctx.save();
+      ctx.globalAlpha = tk.opacity;
+      ctx.font        = `600 ${tk.fontSize}px 'Courier New', monospace`;
+      ctx.fillStyle   = tk.isGain ? COLORS.gain : COLORS.loss;
+      ctx.fillText(tk.label, tk.x, tk.y);
+
+      // Price in muted gold
+      ctx.globalAlpha = tk.opacity * 0.7;
+      ctx.font        = `${tk.fontSize - 1}px 'Courier New', monospace`;
+      ctx.fillStyle   = `${COLORS.accent}0.85)`;
+      ctx.fillText(tk.price, tk.x, tk.y + tk.fontSize + 2);
+      ctx.restore();
+
+      if (tk.y < -40) return makeTicker(w, h, false);
+      return tk;
+    });
+
+    /* ─ Horizontal scan-line pulse every 3 s ─ */
+    const scanY = ((t * 0.5) % (h + 40)) - 20;
+    const scanGrad = ctx.createLinearGradient(0, scanY - 15, 0, scanY + 15);
+    scanGrad.addColorStop(0,   "rgba(16, 185, 129, 0)");
+    scanGrad.addColorStop(0.5, "rgba(16, 185, 129, 0.04)");
+    scanGrad.addColorStop(1,   "rgba(16, 185, 129, 0)");
+    ctx.fillStyle = scanGrad;
+    ctx.fillRect(0, scanY - 15, w, 30);
+
+    tickRef.current++;
+  }, []);
+
+  // ── Animation loop ─────────────────────────────────────────────────────────
   useEffect(() => {
-    if (!pauseOnBlur) return;
+    const canvas    = canvasRef.current;
+    const container = containerRef.current;
+    if (!canvas || !container) return;
 
-    const handleBlur = () => {
-      isPausedRef.current = true;
-    };
-    const handleFocus = () => {
-      isPausedRef.current = false;
+    const ctx = canvas.getContext("2d");
+
+    const resize = () => {
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      canvas.width  = w;
+      canvas.height = h;
+      init(w, h);
     };
 
-    window.addEventListener("blur", handleBlur);
-    window.addEventListener("focus", handleFocus);
+    resize();
+    window.addEventListener("resize", resize);
+
+    const loop = () => {
+      if (!pausedRef.current) draw(ctx);
+      animRef.current = requestAnimationFrame(loop);
+    };
+    animRef.current = requestAnimationFrame(loop);
 
     return () => {
-      window.removeEventListener("blur", handleBlur);
-      window.removeEventListener("focus", handleFocus);
+      cancelAnimationFrame(animRef.current);
+      window.removeEventListener("resize", resize);
+    };
+  }, [draw, init]);
+
+  // ── Pause on blur ──────────────────────────────────────────────────────────
+  useEffect(() => {
+    if (!pauseOnBlur) return;
+    const onBlur  = () => { pausedRef.current = true;  };
+    const onFocus = () => { pausedRef.current = false; };
+    window.addEventListener("blur",  onBlur);
+    window.addEventListener("focus", onFocus);
+    return () => {
+      window.removeEventListener("blur",  onBlur);
+      window.removeEventListener("focus", onFocus);
     };
   }, [pauseOnBlur]);
 
-  useEffect(() => {
-    if (dimensions.width > 0 && dimensions.height > 0) {
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
-      }
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-
-      if (animateRef.current) {
-        animationRef.current = requestAnimationFrame(animateRef.current);
-      }
-      intervalRef.current = window.setInterval(spawnParticle, spawnInterval);
-    }
-
-    return () => {
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
-      }
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-      particlesArrayRef.current.forEach((particle) => {
-        if (particle.element && particle.element.parentNode) {
-          particle.element.parentNode.removeChild(particle.element);
-        }
-      });
-      particlesArrayRef.current = [];
-    };
-  }, [dimensions, spawnInterval, spawnParticle]);
-
-  // Determine the background class to apply
-  const backgroundClass = (() => {
-    // Check if a 'bg-' class is already present in the user-provided className
-    if (className && className.split(' ').some(cls => cls.startsWith('bg-'))) {
-      return ''; // User provided a background class, don't add default
-    }
-    // If no 'bg-' class is found, use the backgroundColor prop as a Tailwind arbitrary value
-    return `bg-[${backgroundColor}]`;
-  })();
-
+  // ── Render ─────────────────────────────────────────────────────────────────
   return (
     <div
       ref={containerRef}
-      className={cn(
-        "relative overflow-hidden",
-        "w-screen h-screen", // Always apply full screen width and height
-        backgroundClass, // Apply the determined background class here
-        className // User's className comes last to ensure highest precedence
-      )}
-      style={{
-        zIndex,
-        // Explicitly set width and height from props, overriding Tailwind defaults if provided
-        width: width,
-        height: height,
-      }}
+      className={cn("relative overflow-hidden", className)}
+      style={{ width, height, zIndex }}
     >
-      <div
-        ref={particlesRef}
-        className="absolute inset-0 w-full h-full pointer-events-none z-0"
-        style={{
-          filter: enableGooEffect ? "url(#" + gooId + ")" : undefined,
-        }}
+      {/* Canvas layer */}
+      <canvas
+        ref={canvasRef}
+        className="absolute inset-0 w-full h-full pointer-events-none"
+        style={{ zIndex: 0 }}
       />
 
+      {/* Content layer */}
       <div className="absolute inset-0 flex items-center justify-center z-10 w-full h-full">
         {children}
       </div>
-
-      {enableGooEffect && (
-        <svg className="absolute w-0 h-0 z-0">
-          <defs>
-            <filter id={gooId}>
-              <feGaussianBlur
-                in="SourceGraphic"
-                result="blur"
-                stdDeviation={blurStrength}
-              />
-              <feColorMatrix
-                in="blur"
-                result="colormatrix"
-                type="matrix"
-                values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 21 -9"
-              />
-              <feBlend in="SourceGraphic" in2="colormatrix" />
-            </filter>
-          </defs>
-        </svg>
-      )}
     </div>
   );
 };

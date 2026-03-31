@@ -5,8 +5,26 @@ import { cn } from "../lib/utils";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const TICKER_SYMBOLS = [
-  "AAPL","MSFT","GOOGL","AMZN","TSLA","BTC","ETH","CAC40","DAX","SP500",
-  "NVDA","META","JPM","GS","BNP","EURUSD","GBPUSD","XAUUSD","WTI","TOTAL",
+  "CFG MARCHÉ MONÉTAIRE",
+  "ATTIJARI MONÉTAIRE",
+  "CDG CAPITAL TRÉSOR",
+  "BMCE CAPITAL OBLIG",
+  "WAFA OBLIGATIONS",
+  "ATTIJARI OBLIGATAIRE",
+  "CFG PERFORMANCE",
+  "WAFA ACTIONS",
+  "ATTIJARI ACTIONS",
+  "CDG CAPITAL ACTIONS",
+  "BMCE CAPITAL ACTIONS",
+  "CFG DIVERSIFIÉ",
+  "WAFA DIVERSIFIÉ",
+  "ATTIJARI DIVERSIFIÉ",
+  "CDG CAPITAL DIVERSIFIÉ",
+  "BMCE CAPITAL DIVERSIFIÉ",
+  "CFG CROISSANCE",
+  "WAFA CROISSANCE",
+  "ATTIJARI CROISSANCE",
+  "CDG CAPITAL CROISSANCE",
 ];
 
 const COLORS = {
@@ -69,7 +87,7 @@ function makeTicker(w, h, randomY = false) {
     y:      randomY ? rnd(-20, h + 20) : h + rnd(10, 50),
     symbol,
     label:  `${symbol}  ${isGain ? "▲" : "▼"} ${Math.abs(pct).toFixed(2)}%`,
-    price:  `$${price}`,
+    price:  `${price} DH `,
     isGain,
     speed:  rnd(0.18, 0.7),
     drift:  rnd(-0.15, 0.15),

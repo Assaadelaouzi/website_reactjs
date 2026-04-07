@@ -1,14 +1,16 @@
 [
   {
+    "id": 1,
     "OPCVM": "FCP AFG CASH MANAGEMENT",
     "CLASSIFICATION": "MONETAIRE",
     "ACTIF_NET_MAD": "1 313 868 738,32",
     "VALEUR_LIQUIDATIVE": "1 820,17",
-    "PERFORMANCE": "0.61%",
+    "PERFORMANCE": "1.61%",
     "COMMISSIONS_SOUSCRIPTION": "3.00%",
     "COMMISSIONS_RACHAT": "1.50%"
   },
   {
+    "id": 2,
     "OPCVM": "FCP AFG LIQUIDITY FUND",
     "CLASSIFICATION": "OCT",
     "ACTIF_NET_MAD": "3 091 240 112,11",
@@ -18,15 +20,17 @@
     "COMMISSIONS_RACHAT": "1.50%"
   },
   {
+    "id": 3,
     "OPCVM": "FCP AFG INCOME FUND",
     "CLASSIFICATION": "OMLT",
     "ACTIF_NET_MAD": "1 093 432 988,16",
     "VALEUR_LIQUIDATIVE": "2 375,49",
-    "PERFORMANCE": "-3.24%",
+    "PERFORMANCE": "-2.24%",
     "COMMISSIONS_SOUSCRIPTION": "3.00%",
-    "COMMISSIONS_RACHAT": "3.00%"
+    "COMMISSIONS_RACHAT": "2.00%"
   },
   {
+    "id": 4,
     "OPCVM": "FCP AFG GOV BOND FUND",
     "CLASSIFICATION": "OMLT",
     "ACTIF_NET_MAD": "2 176 355 396,02",
@@ -36,6 +40,7 @@
     "COMMISSIONS_RACHAT": "3.00%"
   },
   {
+    "id": 5,
     "OPCVM": "FCP AFG ACTIVE BOND FUND",
     "CLASSIFICATION": "OMLT",
     "ACTIF_NET_MAD": "1 611 426 459,11",
@@ -45,6 +50,7 @@
     "COMMISSIONS_RACHAT": "3.00%"
   },
   {
+    "id": 6,
     "OPCVM": "FCP AFG OPTIMAL FUND",
     "CLASSIFICATION": "DIVERSIFIE",
     "ACTIF_NET_MAD": "2 025 154 403,11",
@@ -54,6 +60,7 @@
     "COMMISSIONS_RACHAT": "1.50%"
   },
   {
+    "id": 7,
     "OPCVM": "FCP AFG BALANCED FUND",
     "CLASSIFICATION": "DIVERSIFIE",
     "ACTIF_NET_MAD": "705 316 550,39",
@@ -63,6 +70,7 @@
     "COMMISSIONS_RACHAT": "3.00%"
   },
   {
+    "id": 8,
     "OPCVM": "FCP AFG DYNAMIC FUND",
     "CLASSIFICATION": "ACTIONS",
     "ACTIF_NET_MAD": "1 065 376 777,51",

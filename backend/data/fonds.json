@@ -1,66 +1,74 @@
 [
     {
+        "id": 1001,
         "Fonds": "FCP AFG CASH MANAGEMENT",
         "CLASSIFICATION": "MONETAIRE",
         "FréquenceVL": "Quotidienne",
         "Description": "Placez vos excédents de trésorerie dans notre Fonds Monétaire investi exclusivement en dette souveraine, en émetteurs financiers et en EEP(*) de premier rang",
-        "Note_information": "../data/vls.json",
-        "Fiche_signaletique": "../data/fiches_signaletiques.json"
+        "Note_information": "http://localhost:5000/data/Notes_information_fonds/monthly-factsheet-fr0010251660-fra-fra-institutionnel-amundi-20260228.pdf",
+        "Fiche_signaletique": "http://localhost:5000/data/Notes_information_fonds/NI_FCP_OPTIMA_MONETAIRE.pdf"
     },
     {
+        "id": 1002,
         "Fonds": "FCP AFG LIQUIDITY FUND",
         "CLASSIFICATION": "OCT",
         "FréquenceVL": "Quotidienne",
         "Description": "Placez votre épargne dans un Fonds générateur de rendement régulier avec un risque de Taux et de Crédit maîtrisé",
-        "Note_information": "../data/vls.json",
-        "Fiche_signaletique": "../data/fiches_signaletiques.json"
+        "Note_information": "http://localhost:5000/data/Notes_information_fonds/NI FCP DELIQUIDITY.pdf",
+        "Fiche_signaletique": "http://localhost:5000/data/Notes_information_fonds/NI FCP DELIQUIDITY.pdf"
     },
     {
+        "id": 1003,
         "Fonds": "FCP AFG INCOME FUND",
         "CLASSIFICATION": "OMLT",
         "FréquenceVL": "Quotidienne",
         "Description": "Tirez profit d’une stratégie de gestion ultra-active, génératrice de performance sur l’ensemble de la courbe, avec une liquidité quotidienne et un risque de crédit maîtrisé",
-        "Note_information": "../data/vls.json",
-        "Fiche_signaletique": "../data/fiches_signaletiques.json"
+        "Note_information": "../data/Notes_information_fonds/NI FCP INCOME.pdf",
+        "Fiche_signaletique": "../data/Notes_information_fonds/NI FCP INCOME.pdf"
     },
     {
+        "id": 1004,
         "Fonds": "FCP AFG GOV BOND FUND",
         "CLASSIFICATION": "OMLT",
         "FréquenceVL": "Quotidienne",
         "Description": "Placer dans un Fonds investi à 90% en titres de créances émis ou garantis par l’Etat et géré dynamiquement dans une fourchette de sensibilité de 4 à 8",
-        "Note_information": "../data/vls.json",
-        "Fiche_signaletique": "../data/fiches_signaletiques.json"
+        "Note_information": "../data/Notes_information_fonds/NI FCP OPTIMA DYNAMIQUE.pdf",
+        "Fiche_signaletique": "../data/Notes_information_fonds/NI FCP OPTIMA DYNAMIQUE.pdf"
     },
     {
+        "id": 1005,
         "Fonds": "FCP AFG ACTIVE BOND FUND",
         "CLASSIFICATION": "OMLT",
         "FréquenceVL": "Quotidienne",
         "Description": "Maximiser votre rendement en investissant dans une stratégie de gestion obligataire ultra-active avec un canal de sensibilité allant de 4 à 8, renforcée par une approche de diversification sélective et opportuniste sur le marché Actions.",
-        "Note_information": "../data/vls.json",
-        "Fiche_signaletique": "../data/fiches_signaletiques.json"
+        "Note_information": "../data/Notes_information_fonds/NI FCP ACTIVE BOND.pdf",
+        "Fiche_signaletique": "../data/Notes_information_fonds/NI FCP ACTIVE BOND.pdf"
     },
     {
+        "id": 1006,
         "Fonds": "FCP AFG OPTIMAL FUND",
         "CLASSIFICATION": "Diversifiée",
         "FréquenceVL": "Quotidienne",
         "Description": "Optimisez vos placements grâce à une stratégie d’allocation équilibrée et flexible conciliant recherche de performance et objectif de maîtrise des risques.",
-        "Note_information": "../data/vls.json",
-        "Fiche_signaletique": "../data/fiches_signaletiques.json"
+        "Note_information": "../data/Notes_information_fonds/NI FCP OPTIMA.pdf",
+        "Fiche_signaletique": "../data/Notes_information_fonds/NI FCP OPTIMA.pdf"
     },
     {
+        "id": 1007,
         "Fonds": "FCP AFG BALANCED FUND",
         "CLASSIFICATION": "Diversifiée",
         "FréquenceVL": "Quotidienne",
         "Description": "Optimisez vos placements grâce à une stratégie d’allocation diversifiée/offensive visant à maximiser la performance tout en tirant profit des vertus de la diversification.",
-        "Note_information": "../data/vls.json",
-        "Fiche_signaletique": "../data/fiches_signaletiques.json"
+        "Note_information": "../data/Notes_information_fonds/NI FCP BALANCED.pdf",
+        "Fiche_signaletique": "../data/Notes_information_fonds/NI FCP BALANCED.pdf"
     },
     {
+        "id": 1008,
         "Fonds": "FCP AFG DYNAMIC FUND",
         "CLASSIFICATION": "Actions",
         "FréquenceVL": "Quotidienne",
         "Description": "Profitez d’une gestion active maximisant l’ensemble des leviers de performance tout en assurant une liquidité quotidienne.",
-        "Note_information": "../data/vls.json",
-        "Fiche_signaletique": "../data/fiches_signaletiques.json"
+        "Note_information": "../data/Notes_information_fonds/NI FCP DYNAMIQUE.pdf",
+        "Fiche_signaletique": "http://localhost:5000/data/Notes_information_fonds/monthly-factsheet-fr0010251660-fra-fra-institutionnel-amundi-20260228.pdf"
     }
 ]

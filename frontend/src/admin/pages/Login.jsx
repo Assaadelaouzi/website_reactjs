@@ -22,7 +22,7 @@ export default function Login({ setLoggedIn }) {
       setLoggedIn(true);
       navigate('/admin'); // Redirect to dashboard
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to login. Please check your credentials.');
+      setError(err.response?.data?.message || 'Échec de la connexion. Veuillez vérifier vos identifiants.');
     } finally {
       setIsLoading(false);
     }
@@ -45,7 +45,7 @@ export default function Login({ setLoggedIn }) {
           
           <div className="text-center mb-10">
             <h1 className="text-3xl font-bold text-brand-blue font-['Outfit'] mb-2">Alphavest<span className="text-[#00AEEF]">.</span></h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400 font-medium">Secure Institutional Access</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 font-medium">Accès Institutionnel Sécurisé</p>
           </div>
 
           {error && (
@@ -61,7 +61,7 @@ export default function Login({ setLoggedIn }) {
 
           <form onSubmit={handleLogin} className="space-y-6">
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-700 dark:text-gray-300 ml-1">Username</label>
+              <label className="text-sm font-semibold text-gray-700 dark:text-gray-300 ml-1">Nom d'utilisateur</label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400">
                   <User size={18} />
@@ -70,7 +70,7 @@ export default function Login({ setLoggedIn }) {
                   type="text" 
                   value={username}
                   onChange={e => setUsername(e.target.value)}
-                  placeholder="Enter your username"
+                  placeholder="Entrez votre nom d'utilisateur"
                   className="w-full bg-white/50 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl pl-12 pr-4 py-3.5 focus:outline-none focus:border-[#00AEEF]/50 focus:ring-1 focus:ring-[#00AEEF]/50 transition-all text-sm placeholder-gray-400 dark:placeholder-gray-500 text-gray-900 dark:text-white"
                   required
                 />
@@ -79,7 +79,7 @@ export default function Login({ setLoggedIn }) {
 
             <div className="space-y-2">
               <div className="flex justify-between items-center ml-1">
-                <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Password</label>
+                <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Mot de passe</label>
               </div>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400">
@@ -89,7 +89,7 @@ export default function Login({ setLoggedIn }) {
                   type="password" 
                   value={password}
                   onChange={e => setPassword(e.target.value)}
-                  placeholder="Enter your password"
+                  placeholder="Entrez votre mot de passe"
                   className="w-full bg-white/50 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl pl-12 pr-4 py-3.5 focus:outline-none focus:border-[#00AEEF]/50 focus:ring-1 focus:ring-[#00AEEF]/50 transition-all text-sm placeholder-gray-400 dark:placeholder-gray-500 text-gray-900 dark:text-white"
                   required
                 />
@@ -101,7 +101,7 @@ export default function Login({ setLoggedIn }) {
               disabled={isLoading}
               className="w-full group relative flex items-center justify-center gap-2 bg-gradient-to-r from-[#1A3668] to-[#00AEEF] hover:from-[#152C55] hover:to-[#0095CC] text-white py-3.5 rounded-xl font-semibold text-sm transition-all shadow-lg hover:shadow-[#00AEEF]/30 disabled:opacity-70 disabled:cursor-not-allowed mt-4"
             >
-              {isLoading ? 'Authenticating...' : 'Sign In'}
+              {isLoading ? 'Authentification...' : 'Se connecter'}
               {!isLoading && <LogIn size={18} className="group-hover:translate-x-1 transition-transform" />}
             </button>
           </form>

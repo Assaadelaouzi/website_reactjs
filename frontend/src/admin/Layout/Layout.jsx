@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTheme } from '../../context/ThemeContext';
 import { 
   LayoutDashboard, 
   Briefcase, 
@@ -10,36 +11,45 @@ import {
   Bell,
   Search,
   Menu,
-  X
+  X,
+  TrendingUp,
+  Sun,
+  Moon,
 } from 'lucide-react';
 
 const AdminLayout = () => {
+  const { theme, toggleTheme } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const navigate = useNavigate();
 
   const navItems = [
-    { name: 'Dashboard', icon: LayoutDashboard, path: '/admin/dashboard' },
-    { name: 'Funds', icon: Briefcase, path: '/admin/funds' },
-    { name: 'Users', icon: Users, path: '/admin/users' },
-    { name: 'Settings', icon: Settings, path: '/admin/settings' },
+    { name: 'Tableau de bord', icon: LayoutDashboard, path: '/admin/dashboard' },
+    { name: 'Fonds', icon: Briefcase, path: '/admin/funds' },
+    { name: 'VL', icon: TrendingUp , path: '/admin/vl' },
+    { name: 'Utilisateurs', icon: Users, path: '/admin/users' },
+    { name: 'Paramètres', icon: Settings, path: '/admin/settings' },
   ];
 
   const handleLogout = () => {
     // TODO: Clear auth tokens or user state here
     navigate('/admin/login');
   };
+  
+  const logo = theme === 'dark' ? '/Logo-Dark.png' : '/Logo-Light.png';
+
 
   return (
     <div className="flex h-screen w-full bg-custom-background overflow-hidden relative font-['Inter'] text-custom-primary">
       
+      
       {/* Mobile Sidebar Overlay */}
       <AnimatePresence>
-        {!sidebarOpen && (
+        {sidebarOpen && (
           <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setSidebarOpen(true)}
+            onClick={() => setSidebarOpen(false)}
             className="fixed inset-0 bg-black/50 z-40 lg:hidden backdrop-blur-sm"
           />
         )}
@@ -53,19 +63,20 @@ const AdminLayout = () => {
           opacity: sidebarOpen ? 1 : 0,
         }}
         className={`fixed lg:relative z-50 h-full flex-shrink-0 glass border-r border-[#1A3668]/10 dark:border-white/10 ${sidebarOpen ? 'block' : 'hidden lg:block'}`}
-        style={{
-            overflow: 'hidden'
-        }}
+        style={{ overflow: 'hidden' }}
       >
         <div className="flex flex-col h-full w-[280px]">
+          
           {/* Logo Area */}
           <div className="p-6 flex items-center justify-between">
-            <h1 className="text-2xl font-bold text-brand-blue font-['Outfit']">
-              Alphavest<span className="text-xs ml-1 dark:text-gray-300 text-gray-500 font-medium">Admin</span>
-            </h1>
-            <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-gray-400 hover:text-custom-primary transition-colors">
-              <X size={24} />
-            </button>
+            <motion.div 
+          initial={{ opacity: 0, x: -20 }}  
+          animate={{ opacity: 1, x: 0 }}
+          className="flex items-center gap-2 cursor-pointer"
+          onClick={() => window.location.href = '/'}
+        >
+          <img src={logo} alt="Logo" className="w-40" />
+            </motion.div>
           </div>
 
           {/* Navigation Links */}
@@ -94,7 +105,7 @@ const AdminLayout = () => {
               className="flex w-full items-center gap-3 px-4 py-3 rounded-xl text-red-500 hover:bg-red-500/10 transition-colors"
             >
               <LogOut size={20} />
-              <span className="font-medium">Logout</span>
+              <span className="font-medium">Déconnexion</span>
             </button>
           </div>
         </div>
@@ -116,21 +127,39 @@ const AdminLayout = () => {
               <Search size={18} className="text-gray-400" />
               <input 
                 type="text" 
-                placeholder="Search..." 
+                placeholder="Rechercher..." 
                 className="bg-transparent border-none outline-none text-sm text-custom-primary w-64 placeholder-gray-500 dark:placeholder-gray-400"
               />
             </div>
           </div>
 
           <div className="flex items-center gap-5">
-            <button className="relative p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-gray-500 dark:text-gray-400">
-              <Bell size={20} />
-              <span className="absolute top-1 right-2 w-2 h-2 bg-red-500 rounded-full"></span>
-            </button>
+            {/* Notification Bell */}
+            <div className="relative">
+              <button className="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-gray-500 dark:text-gray-400">
+                <Bell size={20} />
+                <span className="absolute top-1 right-2 w-2 h-2 bg-red-500 rounded-full"></span>
+              </button>
+            </div>
+
+            {/* Theme toggle */}
+            <motion.button
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              onClick={toggleTheme}
+              className="p-2 rounded-full border border-primary/20 transition-all hover:bg-primary/5"
+              style={{ color: 'var(--color-text)', borderColor: 'var(--color-text)' }}
+              title={theme === 'dark' ? 'Mode clair' : 'Mode sombre'}
+              aria-label="Toggle theme"
+            >
+              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            </motion.button>
+
+            {/* User info */}
             <div className="flex items-center gap-3 pl-5 border-l border-gray-200 dark:border-white/10 cursor-pointer hover:opacity-80 transition-opacity">
               <div className="hidden md:block text-right">
-                <p className="text-sm font-semibold text-custom-primary">Admin User</p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">Superadmin</p>
+                <p className="text-sm font-semibold text-custom-primary">Administrateur</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">Super-administrateur</p>
               </div>
               <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#1A3668] to-[#00AEEF] flex items-center justify-center text-white font-bold shadow-md">
                 AU

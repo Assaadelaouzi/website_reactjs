@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import API from './api';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import { ThemeProvider } from './context/ThemeContext';
@@ -19,6 +20,7 @@ import Users from './admin/pages/Users';
 import Settings from './admin/pages/Settings';
 import Login from './admin/pages/Login';
 import PrivateRoute from './admin/PrivateRoute';
+import Vl from './admin/pages/Vl';
 
 const AppContent = () => {
   const location = useLocation();
@@ -28,14 +30,29 @@ const AppContent = () => {
 
   // Check if current route is an admin route
   const isAdminRoute = location.pathname.startsWith('/admin');
+  const isExcludedRoute = location.pathname.startsWith('/track'); // Just in case
+
+  useEffect(() => {
+    const trackVisit = async () => {
+      try {
+        await API.post('/track', {
+          url: window.location.pathname + window.location.search,
+          userAgent: navigator.userAgent
+        });
+      } catch (err) {
+        // Silently fail for tracking
+        console.warn('Tracking failed:', err.message);
+      }
+    };
+
+    trackVisit();
+  }, [location.pathname]);
 
   useEffect(() => {
     setLoading(true);
-
     const timeout = setTimeout(() => {
       setLoading(false);
-    }, 800); // adjust time
-
+    }, 800);
     return () => clearTimeout(timeout);
   }, [location]);
 
@@ -60,6 +77,7 @@ const AppContent = () => {
           <Route path="funds" element={<Funds />} />
           <Route path="users" element={<Users />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="vl" element={<Vl />} />
         </Route>
       </Routes>
 

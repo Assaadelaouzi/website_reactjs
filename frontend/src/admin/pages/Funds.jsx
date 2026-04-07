@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Edit2, Trash2, X, AlertCircle, Save } from 'lucide-react';
 import API from '../../api';
@@ -21,6 +22,7 @@ const Funds = () => {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
+  const { showSuccess } = useOutletContext();
 
   // Read Funds
   useEffect(() => {
@@ -69,9 +71,9 @@ const Funds = () => {
         setFunds(funds.map(f => f.id === editingId ? res.data : f));
       } else {
         const res = await API.post('/fonds', formData);
-        setFunds([...funds, res.data]);
       }
       closeModal();
+      showSuccess(editingId ? "Fonds modifié avec succès." : "Fonds ajouté avec succès.");
     } catch (err) {
       setError(err.response?.data?.message || 'Échec de l\'enregistrement. Assurez-vous que votre session est valide.');
     } finally {
@@ -85,6 +87,7 @@ const Funds = () => {
     try {
       await API.delete(`/fonds/${id}`);
       setFunds(funds.filter(f => f.id !== id));
+      showSuccess("Fonds supprimé avec succès.");
     } catch (err) {
       alert('Échec de la suppression.');
     }

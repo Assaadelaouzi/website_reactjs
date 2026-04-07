@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Edit2, Trash2, X, AlertCircle, Save, TrendingUp, BarChart3, ShieldCheck } from 'lucide-react';
+import { Plus, Edit2, Trash2, X, AlertCircle, Save, TrendingUp, BarChart3, ShieldCheck, CalendarPlus, Calendar } from 'lucide-react';
 import API from '../../api';
 
 const initialFormState = {
@@ -14,37 +15,97 @@ const initialFormState = {
 };
 
 const Vl = () => {
-  const [vls, setVls] = useState([]);
+  const [days, setDays] = useState([]);
+  
+  // Fonction pour avoir la date par defaut (Aujourd'hui)
+  const getTodayDate = () => {
+      return new Date().toISOString().split('T')[0];
+  };
+
+  const [selectedDate, setSelectedDate] = useState(getTodayDate());
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingId, setEditingId] = useState(null);
+  const [editingFundId, setEditingFundId] = useState(null);
   const [formData, setFormData] = useState(initialFormState);
   const [error, setError] = useState('');
+  const { showSuccess } = useOutletContext();
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
 
   useEffect(() => {
-    fetchVls();
+    fetchData();
   }, []);
 
-  const fetchVls = async () => {
+  const fetchData = async () => {
     try {
       const res = await API.get('/vls');
-      setVls(res.data);
+      if (Array.isArray(res.data)) {
+        const sorted = [...res.data].sort((a, b) => new Date(b.date) - new Date(a.date));
+        setDays(sorted);
+        // Si la date du jour n'existe pas, on présélectionne la plus récente disponible
+        if (sorted.length > 0 && !sorted.find(d => d.date === getTodayDate())) {
+           setSelectedDate(sorted[0].date);
+        }
+      }
     } catch (err) {
       console.error(err);
-      setError('Échec du chargement des VLs.');
+      setError('Échec du chargement des historques VLs.');
     } finally {
       setIsFetching(false);
     }
   };
 
-  const openModal = (vl = null) => {
+  const currentDay = days.find(d => d.date === selectedDate);
+  const currentVls = currentDay ? currentDay.vls : [];
+
+  const handleInitializeDay = async () => {
+    setIsLoading(true);
     setError('');
-    if (vl) {
-      setEditingId(vl.id);
-      setFormData(vl);
+    let defaultVls = [];
+    if (days.length > 0) {
+        // Pré-remplir avec les fonds du jour le plus récent
+        defaultVls = days[0].vls;
+    }
+    
+    try {
+      const newEntry = { date: selectedDate, vls: defaultVls };
+      const res = await API.post('/vls', newEntry);
+      
+      const updatedDays = [...days, res.data].sort((a, b) => new Date(b.date) - new Date(a.date));
+      setDays(updatedDays);
+      showSuccess('Journée initialisée avec succès.');
+    } catch (err) {
+      setError('Erreur lors de la création de la journée.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleDeleteDay = async () => {
+      if (!window.confirm("Êtes-vous sûr de vouloir supprimer totalement cette journée et tous ses fonds ?")) return;
+      if (!currentDay || !currentDay.id) {
+          setError("Ce jour historique très ancien ne peut pas être supprimé par ID.");
+          return;
+      }
+      try {
+          await API.delete(`/vls/${currentDay.id}`);
+          const newDays = days.filter(d => d.id !== currentDay.id);
+          setDays(newDays);
+          if (newDays.length > 0) {
+              setSelectedDate(newDays[0].date);
+          }
+          showSuccess('Journée supprimée avec succès.');
+      } catch (err) {
+          setError("Échec de la suppression.");
+      }
+  };
+
+  const openModal = (fundToEdit = null) => {
+    setError('');
+    if (fundToEdit) {
+      setEditingFundId(fundToEdit.id || fundToEdit.OPCVM);
+      setFormData(fundToEdit);
     } else {
-      setEditingId(null);
+      setEditingFundId(null);
       setFormData(initialFormState);
     }
     setIsModalOpen(true);
@@ -53,105 +114,87 @@ const Vl = () => {
   const closeModal = () => {
     setIsModalOpen(false);
     setFormData(initialFormState);
-    setEditingId(null);
+    setEditingFundId(null);
   };
 
-  const handleSubmit = async (e) => {
+  const handleSaveFund = async (e) => {
     e.preventDefault();
+    if (!currentDay) return;
+
     setIsLoading(true);
     setError('');
     
+    let newVls = [...currentDay.vls];
+    
+    if (editingFundId) {
+       const index = newVls.findIndex(f => (f.id === editingFundId) || (f.OPCVM === editingFundId));
+       if (index !== -1) {
+          newVls[index] = { ...formData, id: newVls[index].id };
+       }
+    } else {
+       newVls.push({ ...formData, id: Date.now() });
+    }
+
+    const updatedDayObj = { ...currentDay, vls: newVls };
+
     try {
-      if (editingId) {
-        const res = await API.put(`/vls/${editingId}`, formData);
-        setVls(vls.map(v => v.id === editingId ? res.data : v));
+      if (currentDay.id) {
+         const res = await API.put(`/vls/${currentDay.id}`, updatedDayObj);
+         setDays(days.map(d => d.id === currentDay.id ? res.data : d));
       } else {
-        const res = await API.post('/vls', formData);
-        setVls([...vls, res.data]);
+         setError("Cette ancienne journée ne possède pas d'ID dynamique et ne peut pas être modifiée.");
+         setIsLoading(false);
+         return;
       }
       closeModal();
+      showSuccess(editingFundId ? 'Fonds mis à jour avec succès.' : 'Fonds ajouté avec succès.');
     } catch (err) {
-      setError(err.response?.data?.message || 'Échec de l\'enregistrement.');
+      setError(err.response?.data?.message || err.message || 'Échec de l\'enregistrement.');
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Êtes-vous sûr de vouloir supprimer cette VL ?')) return;
+  const handleDeleteFund = async (fundIdentifier) => {
+    if (!window.confirm('Êtes-vous sûr de vouloir supprimer ce fonds pour cette date ?')) return;
+    if (!currentDay || !currentDay.id) {
+        alert("Action impossible sur cet ancien historique (Pas d'ID).");
+        return;
+    }
+
+    const newVls = currentDay.vls.filter(f => f.id !== fundIdentifier && f.OPCVM !== fundIdentifier);
+    const updatedDayObj = { ...currentDay, vls: newVls };
+
     try {
-      await API.delete(`/vls/${id}`);
-      setVls(vls.filter(v => v.id !== id));
+      const res = await API.put(`/vls/${currentDay.id}`, updatedDayObj);
+      setDays(days.map(d => d.id === currentDay.id ? res.data : d));
+      showSuccess('Fonds supprimé avec succès.');
     } catch (err) {
-      alert('Échec de la suppression.');
+      alert('Échec de la suppression du fonds.');
     }
   };
 
   return (
     <div className="text-custom-primary animate-fade-in pb-10">
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8 gap-4">
+      {/* Header and Date Picker */}
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8 gap-4 bg-white/40 dark:bg-black/20 p-6 rounded-3xl border border-gray-100 dark:border-white/10 backdrop-blur-xl">
         <div>
-          <h2 className="text-3xl font-bold font-['Outfit'] tracking-tight">Gestion des VLs</h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Mettez à jour les valeurs liquidatives et les indicateurs de performance.</p>
-        </div>
-        <div className="flex gap-3">
-          <button 
-            onClick={() => openModal()}
-            className="flex items-center gap-2 bg-gradient-to-r from-[#1A3668] to-[#00AEEF] hover:shadow-lg hover:shadow-[#00AEEF]/20 text-white px-5 py-3 rounded-2xl font-bold transition-all transform hover:-translate-y-0.5 active:translate-y-0"
-          >
-            <Plus size={20} />
-            <span>Nouvelle VL</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Stats Summary (Micro-dashboard) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        {[
-          { 
-            label: 'Total Fonds', 
-            value: vls.length, 
-            icon: ShieldCheck, 
-            color: 'text-blue-500', 
-            bg: 'bg-blue-500/10' 
-          },
-          { 
-            label: 'Dernière Performance', 
-            value: vls[0]?.PERFORMANCE || 'N/A', 
-            icon: TrendingUp, 
-            color: (vls[0]?.PERFORMANCE?.startsWith('-') ? 'text-red-500' : 'text-green-500'), 
-            bg: (vls[0]?.PERFORMANCE?.startsWith('-') ? 'bg-red-500/10' : 'bg-green-500/10') 
-          },
-          { 
-            label: 'Actif Net Total', 
-            value: vls.length > 0 
-              ? (vls.reduce((acc, curr) => acc + parseFloat(curr.ACTIF_NET_MAD?.replace(/\s/g, '').replace(',', '.') || 0), 0) / 1000000000).toFixed(2) + 'B MAD'
-              : '0 MAD', 
-            icon: BarChart3, 
-            color: 'text-purple-500', 
-            bg: 'bg-purple-500/10' 
-          },
-          { 
-            label: 'VL Max', 
-            value: vls.length > 0 
-              ? Math.max(...vls.map(v => parseFloat(v.VALEUR_LIQUIDATIVE?.replace(/\s/g, '').replace(',', '.') || 0))).toLocaleString('fr-FR', { minimumFractionDigits: 2 })
-              : '0,00', 
-            icon: Save, 
-            color: 'text-orange-500', 
-            bg: 'bg-orange-500/10' 
-          },
-        ].map((stat, idx) => (
-          <div key={idx} className="glass-card p-5 rounded-2xl border border-white/10 flex items-center gap-4">
-            <div className={`p-3 rounded-xl ${stat.bg} ${stat.color}`}>
-              <stat.icon size={20} />
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{stat.label}</p>
-              <p className="text-xl font-bold text-gray-900 dark:text-white">{stat.value}</p>
-            </div>
+          <div className="text-3xl font-bold font-['Outfit'] tracking-tight flex items-center gap-3">
+             <Calendar className="text-[#00AEEF]" />
+             Édition des VLs par Date
           </div>
-        ))}
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Sélectionnez un jour pour modifier les valeurs ou en ajouter de nouvelles.</p>
+        </div>
+        
+        <div className="flex items-center gap-4 bg-gray-50 dark:bg-black/40 p-2 rounded-2xl border border-gray-200 dark:border-white/10">
+            <span className="text-sm font-bold text-gray-500 dark:text-gray-400 pl-3">Date :</span>
+            <input 
+                type="date"
+                value={selectedDate}
+                onChange={(e) => setSelectedDate(e.target.value)}
+                className="bg-transparent border-none text-main font-bold focus:outline-none focus:ring-0 cursor-pointer dark:[color-scheme:dark]"
+            />
+        </div>
       </div>
 
       {/* Error Alert */}
@@ -162,73 +205,134 @@ const Vl = () => {
         </div>
       )}
 
-      {/* Data Table */}
-      <div className="glass-card rounded-3xl shadow-sm border border-gray-100 dark:border-white/10 overflow-hidden bg-white/40 dark:bg-black/20 backdrop-blur-2xl">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-gray-50/50 dark:bg-white/5 border-b border-gray-100 dark:border-white/10">
-                <th className="px-6 py-5 text-xs font-bold text-gray-400 uppercase tracking-widest">Fonds / OPCVM</th>
-                <th className="px-6 py-5 text-xs font-bold text-gray-400 uppercase tracking-widest">Classification</th>
-                <th className="px-6 py-5 text-xs font-bold text-gray-400 uppercase tracking-widest text-right">VL (MAD)</th>
-                <th className="px-6 py-5 text-xs font-bold text-gray-400 uppercase tracking-widest text-right">Performance</th>
-                <th className="px-6 py-5 text-xs font-bold text-gray-400 uppercase tracking-widest text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-white/5">
-              {isFetching ? (
-                <tr><td colSpan="5" className="text-center py-20 text-gray-400 font-medium">Chargement des données...</td></tr>
-              ) : vls.length === 0 ? (
-                <tr><td colSpan="5" className="text-center py-20 text-gray-400 font-medium">Aucune donnée trouvée.</td></tr>
-              ) : (
-                vls.map((vl) => (
-                  <tr key={vl.id} className="hover:bg-white/40 dark:hover:bg-white/5 transition-all group">
-                    <td className="px-6 py-4">
-                      <p className="font-bold text-gray-900 dark:text-white text-sm">{vl.OPCVM}</p>
-                      <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">ID: {vl.id}</p>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#1A3668]/5 text-[#1A3668] dark:bg-white/10 dark:text-gray-300 border border-[#1A3668]/10 dark:border-white/10">
-                        {vl.CLASSIFICATION}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <span className="font-mono font-bold text-[#1A3668] dark:text-[#00AEEF]">
-                        {vl.VALEUR_LIQUIDATIVE}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <span className={`text-xs font-bold ${vl.PERFORMANCE.startsWith('-') ? 'text-red-500' : 'text-green-500'}`}>
-                        {vl.PERFORMANCE}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-all transform group-hover:translate-x-0 translate-x-2">
-                        <button 
-                          onClick={() => openModal(vl)}
-                          className="p-2 text-gray-400 hover:text-[#00AEEF] hover:bg-[#00AEEF]/10 rounded-xl transition-all"
-                          title="Modifier"
-                        >
-                          <Edit2 size={16} />
-                        </button>
-                        <button 
-                          onClick={() => handleDelete(vl.id)}
-                          className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-500/10 rounded-xl transition-all"
-                          title="Supprimer"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      {isFetching ? (
+          <div className="text-center py-20 text-gray-400 font-medium">Chargement des données...</div>
+      ) : !currentDay ? (
+          /* Empty state for non-existent day */
+          <div className="glass-card rounded-3xl border border-gray-100 dark:border-white/10 p-12 flex flex-col items-center justify-center text-center">
+              <div className="p-5 bg-[#00AEEF]/10 text-[#00AEEF] rounded-full mb-6">
+                <CalendarPlus size={48} />
+              </div>
+              <h3 className="text-2xl font-bold mb-2">Aucune donnée pour le {selectedDate}</h3>
+              <p className="text-gray-500 dark:text-gray-400 mb-8 max-w-md">Créez l'enregistrement de cette journée pour importer automatiquement les fonds et ajuster leurs performances.</p>
+              <button 
+                onClick={handleInitializeDay}
+                disabled={isLoading}
+                className="flex items-center gap-2 bg-gradient-to-r from-[#1A3668] to-[#00AEEF] hover:shadow-lg hover:shadow-[#00AEEF]/20 text-white px-8 py-4 rounded-2xl font-bold transition-all disabled:opacity-50"
+              >
+                  {isLoading ? 'Création...' : (
+                      <>
+                        <Plus size={20} /> Scanner & Créer la journée
+                      </>
+                  )}
+              </button>
+          </div>
+      ) : (
+          /* Editor for existing day */
+          <>
+            {/* Stats Summary (Micro-dashboard) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                {[
+                { label: 'Total Fonds', value: currentVls.length, icon: ShieldCheck, color: 'text-blue-500', bg: 'bg-blue-500/10' },
+                { label: 'Dernière Perf', value: currentVls[0]?.PERFORMANCE || 'N/A', icon: TrendingUp, color: (currentVls[0]?.PERFORMANCE?.startsWith('-') ? 'text-red-500' : 'text-green-500'), bg: (currentVls[0]?.PERFORMANCE?.startsWith('-') ? 'bg-red-500/10' : 'bg-green-500/10') },
+                { label: 'Actif Net Total (Billion)', value: currentVls.length > 0 ? (currentVls.reduce((acc, curr) => acc + parseFloat(curr.ACTIF_NET_MAD?.replace(/\s/g, '').replace(',', '.') || 0), 0) / 1000000000).toFixed(2) + 'B MAD' : '0 MAD', icon: BarChart3, color: 'text-purple-500', bg: 'bg-purple-500/10' },
+                { label: 'VL Max', value: currentVls.length > 0 ? Math.max(...currentVls.map(v => parseFloat(v.VALEUR_LIQUIDATIVE?.replace(/\s/g, '').replace(',', '.') || 0))).toLocaleString('fr-FR', { minimumFractionDigits: 2 }) : '0,00', icon: Save, color: 'text-orange-500', bg: 'bg-orange-500/10' },
+                ].map((stat, idx) => (
+                <div key={idx} className="glass-card p-5 rounded-2xl border border-white/10 flex items-center gap-4">
+                    <div className={`p-3 rounded-xl ${stat.bg} ${stat.color}`}><stat.icon size={20} /></div>
+                    <div>
+                    <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{stat.label}</p>
+                    <p className="text-xl font-bold text-gray-900 dark:text-white">{stat.value}</p>
+                    </div>
+                </div>
+                ))}
+            </div>
 
-      {/* Modal for Create/Update */}
+            {/* Actions Toolbar */}
+            <div className="flex justify-between items-center mb-4">
+                <h3 className="text-xl font-bold">Fonds enregistrés ce jour</h3>
+                <div className="flex gap-3">
+                   <button 
+                      onClick={() => openModal()}
+                      className="flex items-center gap-2 bg-[#00AEEF]/10 text-[#00AEEF] hover:bg-[#00AEEF] hover:text-white px-4 py-2.5 rounded-xl font-bold transition-all"
+                   >
+                     <Plus size={18} /> Ajouter Fonds
+                   </button>
+                   <button 
+                      onClick={handleDeleteDay}
+                      className="flex items-center gap-2 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white px-4 py-2.5 rounded-xl font-bold transition-all"
+                   >
+                     <Trash2 size={18} /> Supprimer le Jour
+                   </button>
+                </div>
+            </div>
+
+            {/* Data Table */}
+            <div className="glass-card rounded-3xl shadow-sm border border-gray-100 dark:border-white/10 overflow-hidden bg-white/40 dark:bg-black/20 backdrop-blur-2xl">
+                <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                    <thead>
+                    <tr className="bg-gray-50/50 dark:bg-white/5 border-b border-gray-100 dark:border-white/10">
+                        <th className="px-6 py-5 text-xs font-bold text-gray-400 uppercase tracking-widest">Fonds / OPCVM</th>
+                        <th className="px-6 py-5 text-xs font-bold text-gray-400 uppercase tracking-widest">Classification</th>
+                        <th className="px-6 py-5 text-xs font-bold text-gray-400 uppercase tracking-widest text-right">VL (MAD)</th>
+                        <th className="px-6 py-5 text-xs font-bold text-gray-400 uppercase tracking-widest text-right">Performance</th>
+                        <th className="px-6 py-5 text-xs font-bold text-gray-400 uppercase tracking-widest text-right">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100 dark:divide-white/5">
+                    {currentVls.length === 0 ? (
+                        <tr><td colSpan="5" className="text-center py-10 text-gray-400 font-medium">Aucun fond dans ce jour.</td></tr>
+                    ) : (
+                        currentVls.map((vl) => (
+                        <tr key={vl.id || vl.OPCVM} className="hover:bg-white/40 dark:hover:bg-white/5 transition-all group">
+                            <td className="px-6 py-4">
+                            <p className="font-bold text-gray-900 dark:text-white text-sm">{vl.OPCVM}</p>
+                            </td>
+                            <td className="px-6 py-4">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#1A3668]/5 text-[#1A3668] dark:bg-white/10 dark:text-gray-300 border border-[#1A3668]/10 dark:border-white/10">
+                                {vl.CLASSIFICATION}
+                            </span>
+                            </td>
+                            <td className="px-6 py-4 text-right">
+                            <span className="font-mono font-bold text-[#1A3668] dark:text-[#00AEEF]">
+                                {vl.VALEUR_LIQUIDATIVE}
+                            </span>
+                            </td>
+                            <td className="px-6 py-4 text-right">
+                            <span className={`text-xs font-bold ${typeof vl.PERFORMANCE === 'string' && vl.PERFORMANCE.startsWith('-') ? 'text-red-500' : 'text-green-500'}`}>
+                                {vl.PERFORMANCE}
+                            </span>
+                            </td>
+                            <td className="px-6 py-4 text-right">
+                            <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-all transform group-hover:translate-x-0 translate-x-2">
+                                <button 
+                                onClick={() => openModal(vl)}
+                                className="p-2 text-gray-400 hover:text-[#00AEEF] hover:bg-[#00AEEF]/10 rounded-xl transition-all"
+                                title="Modifier"
+                                >
+                                <Edit2 size={16} />
+                                </button>
+                                <button 
+                                onClick={() => handleDeleteFund(vl.id || vl.OPCVM)}
+                                className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-500/10 rounded-xl transition-all"
+                                title="Supprimer"
+                                >
+                                <Trash2 size={16} />
+                                </button>
+                            </div>
+                            </td>
+                        </tr>
+                        ))
+                    )}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+          </>
+      )}
+
+      {/* Modal for Create/Update Fund */}
       <AnimatePresence>
         {isModalOpen && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
@@ -246,29 +350,20 @@ const Vl = () => {
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               className="relative w-full max-w-3xl max-h-[90vh] overflow-hidden bg-white dark:bg-[#0f1b33] border border-white/20 shadow-[0_20px_50px_rgba(0,0,0,0.3)] rounded-[2rem] z-10 flex flex-col"
             >
-              {/* Modal Header */}
               <div className="flex items-center justify-between p-8 border-b border-gray-100 dark:border-white/10">
                 <div>
                   <h3 className="text-2xl font-bold text-gray-900 dark:text-white font-['Outfit']">
-                    {editingId ? 'Modifier la VL' : 'Nouvelle VL'}
+                    {editingFundId ? 'Modifier la VL' : 'Nouveau Fonds'} <span className="text-brand-blue">({selectedDate})</span>
                   </h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Remplissez les informations financières ci-dessous.</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Remplissez les informations financières pour cette date.</p>
                 </div>
                 <button onClick={closeModal} className="bg-gray-100 dark:bg-white/5 text-gray-400 hover:text-gray-900 dark:hover:text-white p-2 rounded-2xl transition-all">
                   <X size={20} />
                 </button>
               </div>
 
-              {/* Modal Body */}
               <div className="p-8 overflow-y-auto flex-1 custom-scrollbar">
-                {error && (
-                  <div className="mb-6 p-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-sm text-red-600 dark:text-red-400 font-bold flex items-center gap-2">
-                    <AlertCircle size={18} />
-                    {error}
-                  </div>
-                )}
-                
-                <form onSubmit={handleSubmit} className="space-y-6">
+                <form onSubmit={handleSaveFund} className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                       <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest ml-1">Nom de l'OPCVM</label>
@@ -356,7 +451,7 @@ const Vl = () => {
                       disabled={isLoading}
                       className="flex items-center gap-2 bg-gradient-to-r from-[#1A3668] to-[#00AEEF] hover:shadow-xl hover:shadow-[#00AEEF]/30 text-white px-8 py-3.5 rounded-2xl font-bold text-sm transition-all disabled:opacity-50"
                     >
-                      {isLoading ? 'Traitement...' : <><Save size={18}/> {editingId ? 'Mettre à jour' : 'Enregistrer'}</>}
+                      {isLoading ? 'Traitement...' : <><Save size={18}/> {editingFundId ? 'Appliquer' : 'Enregistrer'}</>}
                     </button>
                   </div>
                 </form>

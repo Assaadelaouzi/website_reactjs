@@ -8,8 +8,10 @@ import { Pagination, Autoplay } from "swiper/modules";
 import { Slide } from "./ui/slide";
 import { ChevronRight, FileText, Download } from "lucide-react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 export default function FundsSlider() {
+  const navigate = useNavigate();
   const [funds, setFunds] = useState([]);
 
   useEffect(() => {
@@ -48,7 +50,10 @@ export default function FundsSlider() {
             
             <Slide delay={i * 0.1} direction="up" className="h-full pt-10 pb-10 ">
               
-              <div className="p-8 rounded-[2rem] bg-white/60 dark:bg-dark-card/40 backdrop-blur-xl border border-white/20 dark:border-border-dark flex flex-col h-full shadow-lg group hover:-translate-y-2 transition duration-300">
+              <div 
+                onClick={() => navigate(`/fond/${fund.id}`)}
+                className="p-8 rounded-[2rem] bg-white/60 dark:bg-dark-card/40 backdrop-blur-xl border border-white/20 dark:border-border-dark flex flex-col h-full shadow-lg group hover:-translate-y-2 transition duration-300 cursor-pointer"
+              >
                 
                 {/* Tags */}
                 <div className="mb-4 flex flex-wrap gap-2">
@@ -75,6 +80,8 @@ export default function FundsSlider() {
                   
                   <a
                     href={fund.Note_information}
+                    onClick={(e) => e.stopPropagation()}
+                    target="_blank" rel="noopener noreferrer"
                     className="flex items-center justify-between text-sm font-semibold text-main hover:text-brand-blue transition-colors border border-border-light dark:border-border-dark p-3 rounded-xl bg-white/40 dark:bg-white/5"
                   >
                     <span className="flex items-center gap-2">
@@ -86,6 +93,8 @@ export default function FundsSlider() {
 
                   <a
                     href={fund.Fiche_signaletique}
+                    onClick={(e) => e.stopPropagation()}
+                    target="_blank" rel="noopener noreferrer"
                     className="flex items-center justify-between text-sm font-semibold text-main hover:text-brand-blue transition-colors border border-border-light dark:border-border-dark p-3 rounded-xl bg-white/40 dark:bg-white/5"
                   >
                     <span className="flex items-center gap-2">

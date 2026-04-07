@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '../../context/ThemeContext';
+import logoDark from '../../assets/Logo-Dark.png';
+import logoLight from '../../assets/Logo-Light.png';
 import { 
   LayoutDashboard, 
   Briefcase, 
@@ -15,6 +17,8 @@ import {
   TrendingUp,
   Sun,
   Moon,
+  History,
+  ShieldCheck,
 } from 'lucide-react';
 
 const AdminLayout = () => {
@@ -22,12 +26,19 @@ const AdminLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const navigate = useNavigate();
 
+  const [successMsg, setSuccessMsg] = useState('');
+  const showSuccess = (msg) => {
+      setSuccessMsg(msg);
+      setTimeout(() => setSuccessMsg(''), 3000);
+  };
+
   const navItems = [
     { name: 'Tableau de bord', icon: LayoutDashboard, path: '/admin/dashboard' },
     { name: 'Fonds', icon: Briefcase, path: '/admin/funds' },
     { name: 'VL', icon: TrendingUp , path: '/admin/vl' },
     { name: 'Utilisateurs', icon: Users, path: '/admin/users' },
     { name: 'Paramètres', icon: Settings, path: '/admin/settings' },
+    { name: 'Historique VL', icon: History, path: '/admin/historique_vl' },
   ];
 
   const handleLogout = () => {
@@ -35,13 +46,27 @@ const AdminLayout = () => {
     navigate('/admin/login');
   };
   
-  const logo = theme === 'dark' ? '/Logo-Dark.png' : '/Logo-Light.png';
+  const logo = theme === 'dark' ? logoDark : logoLight;
 
 
   return (
     <div className="flex h-screen w-full bg-custom-background overflow-hidden relative font-['Inter'] text-custom-primary">
       
-      
+      {/* Global Toast Notification */}
+      <AnimatePresence>
+        {successMsg && (
+            <motion.div 
+               initial={{ opacity: 0, y: -20 }}
+               animate={{ opacity: 1, y: 0 }}
+               exit={{ opacity: 0, y: -20 }}
+               className="fixed top-8 right-8 z-[1000] bg-gradient-to-r from-emerald-500 to-green-400 text-white px-6 py-4 rounded-2xl shadow-2xl font-bold flex items-center gap-3 border border-white/20"
+            >
+               <ShieldCheck size={20} />
+               {successMsg}
+            </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Mobile Sidebar Overlay */}
       <AnimatePresence>
         {sidebarOpen && (
@@ -176,7 +201,7 @@ const AdminLayout = () => {
             transition={{ duration: 0.4 }}
             className="h-full max-w-7xl mx-auto"
           >
-            <Outlet />
+            <Outlet context={{ showSuccess }} />
           </motion.div>
         </main>
       </div>

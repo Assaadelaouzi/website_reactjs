@@ -1,11 +1,13 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useTheme } from '../context/ThemeContext';
+import logoDark from '../assets/Logo-Dark.png';
+import logoLight from '../assets/Logo-Light.png';
 
 export default function PageLoader() {
   const { theme } = useTheme();
   // Logo changes based on the theme context
-  const logo = theme === 'dark' ? '/Logo-Dark.png' : '/Logo-Light.png';
+  const logo = theme === 'dark' ? logoDark : logoLight;
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-main backdrop-blur-xl transition-colors duration-300">

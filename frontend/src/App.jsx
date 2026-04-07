@@ -11,6 +11,7 @@ import NotFound from "./pages/NotFound";
 import PageLoader from "./components/PageLoader";
 import VL from "./pages/vl";
 import Fond from "./pages/fond";
+import Detailfond from "./pages/Detailfond";
 
 // Admin Imports
 import AdminLayout from './admin/Layout/Layout';
@@ -21,6 +22,7 @@ import Settings from './admin/pages/Settings';
 import Login from './admin/pages/Login';
 import PrivateRoute from './admin/PrivateRoute';
 import Vl from './admin/pages/Vl';
+import HistoriqueVl from './admin/pages/Historique_vl';
 
 const AppContent = () => {
   const location = useLocation();
@@ -67,6 +69,7 @@ const AppContent = () => {
         <Route path="/about" element={<About />} />
         <Route path="/vl" element={<VL />} />
         <Route path="/fond" element={<Fond />} />
+        <Route path="/fond/:id" element={<Detailfond />} />
         <Route path="*" element={<NotFound />} />
         <Route path="/admin/login" element={<Login setLoggedIn={setLoggedIn} />} />
         
@@ -78,6 +81,7 @@ const AppContent = () => {
           <Route path="users" element={<Users />} />
           <Route path="settings" element={<Settings />} />
           <Route path="vl" element={<Vl />} />
+          <Route path="historique_vl" element={<HistoriqueVl />} />
         </Route>
       </Routes>
 

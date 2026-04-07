@@ -41,7 +41,7 @@ const Footer = () => {
           <div>
             <h4 className="text-main font-bold mb-6">Entreprise</h4>
             <ul className="flex flex-col gap-4 text-dim">
-              <li><a href="#" className="hover:text-brand-secondary transition-colors">À Propos d'Alphavest</a></li>
+              <li><a href="/about" className="hover:text-brand-secondary transition-colors">À Propos d'Alphavest</a></li>
               <li><a href="#" className="hover:text-brand-secondary transition-colors">Équipe Institutionnelle</a></li>
               <li><a href="#" className="hover:text-brand-secondary transition-colors">Perspectives de Marché</a></li>
               <li><a href="#" className="hover:text-brand-secondary transition-colors">Gouvernance</a></li>
@@ -58,11 +58,11 @@ const Footer = () => {
               </li>
               <li className="flex items-center gap-3 text-sm">
                 <Phone size={16} className="text-brand-secondary" />
-                +1 (800) 252-4283
+                +212 6 61 23 45 67
               </li>
               <li className="flex items-center gap-3 text-sm">
                 <MapPin size={16} className="text-brand-secondary" />
-                District Financier, New York, NY
+                Casablanca, Maroc
               </li>
             </ul>
           </div>

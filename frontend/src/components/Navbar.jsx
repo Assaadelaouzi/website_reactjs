@@ -2,6 +2,8 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Menu, X, Landmark, Shield, TrendingUp, Users, Sun, Moon, ChevronDown } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import logoDark from '../assets/Logo-Dark.png';
+import logoLight from '../assets/Logo-Light.png';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -15,7 +17,7 @@ const Navbar = () => {
     
     
   ];
-  const logo = theme === 'dark' ? 'Logo-Dark.png' : 'Logo-Light.png';
+  const logo = theme === 'dark' ? logoDark : logoLight;
   const aboutMenu =[
     { name: 'Qui Sommes-Nous ?', href: '/about#about', icon: Users },
     { name: 'Nos Valeurs', href: '/about#values', icon: Users },

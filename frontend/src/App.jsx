@@ -23,6 +23,7 @@ import Login from './admin/pages/Login';
 import PrivateRoute from './admin/PrivateRoute';
 import Vl from './admin/pages/Vl';
 import HistoriqueVl from './admin/pages/Historique_vl';
+import ProfileAdmin from './admin/pages/ProfileAdmin';
 
 const AppContent = () => {
   const location = useLocation();
@@ -37,7 +38,7 @@ const AppContent = () => {
   useEffect(() => {
     const trackVisit = async () => {
       try {
-        await API.post('/track', {
+        await API.post('/traffic/track', {
           url: window.location.pathname + window.location.search,
           userAgent: navigator.userAgent
         });
@@ -80,8 +81,8 @@ const AppContent = () => {
           <Route path="funds" element={<Funds />} />
           <Route path="users" element={<Users />} />
           <Route path="settings" element={<Settings />} />
-          <Route path="vl" element={<Vl />} />
-          <Route path="historique_vl" element={<HistoriqueVl />} />
+          <Route path="profile" element={<ProfileAdmin />} />
+          
         </Route>
       </Routes>
 

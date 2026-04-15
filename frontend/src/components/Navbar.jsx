@@ -21,7 +21,6 @@ const Navbar = () => {
   const aboutMenu =[
     { name: 'Qui Sommes-Nous ?', href: '/about#about', icon: Users },
     { name: 'Nos Valeurs', href: '/about#values', icon: Users },
-    { name: 'Nos Fonds', href: '/about#funds', icon: Users },
     ]
 
 

@@ -1,31 +1,8 @@
 "use client";
 
-import React, { useEffect, useRef, useCallback } from "react";
+import React, { useEffect, useRef, useCallback, useState } from "react";
 import { cn } from "../lib/utils";
-
-// ─── Constants ────────────────────────────────────────────────────────────────
-const TICKER_SYMBOLS = [
-  "CFG MARCHÉ MONÉTAIRE",
-  "ATTIJARI MONÉTAIRE",
-  "CDG CAPITAL TRÉSOR",
-  "BMCE CAPITAL OBLIG",
-  "WAFA OBLIGATIONS",
-  "ATTIJARI OBLIGATAIRE",
-  "CFG PERFORMANCE",
-  "WAFA ACTIONS",
-  "ATTIJARI ACTIONS",
-  "CDG CAPITAL ACTIONS",
-  "BMCE CAPITAL ACTIONS",
-  "CFG DIVERSIFIÉ",
-  "WAFA DIVERSIFIÉ",
-  "ATTIJARI DIVERSIFIÉ",
-  "CDG CAPITAL DIVERSIFIÉ",
-  "BMCE CAPITAL DIVERSIFIÉ",
-  "CFG CROISSANCE",
-  "WAFA CROISSANCE",
-  "ATTIJARI CROISSANCE",
-  "CDG CAPITAL CROISSANCE",
-];
+import API from "../api";
 
 const COLORS = {
   gain:    "#10b981", // emerald
@@ -77,8 +54,8 @@ function makeCandlestick(w, h, randomY = false) {
   };
 }
 
-function makeTicker(w, h, randomY = false) {
-  const symbol   = pick(TICKER_SYMBOLS);
+function makeTicker(w, h, symbols, randomY = false) {
+  const symbol   = pick(symbols);
   const pct      = rnd(-8, 8);
   const isGain   = pct >= 0;
   const price    = rnd(10, 5000).toFixed(2);
@@ -140,6 +117,7 @@ const AnimatedBubbleParticles = ({
   const animRef      = useRef(null);
   const pausedRef    = useRef(false);
   const tickRef      = useRef(0);
+  const [nomfonds, setNomfonds] = useState([]);
 
   const stateRef = useRef({
     chartLines:   [],
@@ -150,6 +128,45 @@ const AnimatedBubbleParticles = ({
     h: 0,
   });
 
+  // Fetch fonds names
+  useEffect(() => {
+    const fetchFonds = async () => {
+      try {
+        const res = await API.get('/funds/fonds');
+        const names = res.data.map(f => f.identite?.nom || "N/A");
+        setNomfonds(names);
+      } catch (err) {
+        console.error('Error fetching fonds:', err);
+        setNomfonds([]);
+      }
+    };
+    fetchFonds();
+  }, []);
+
+  // Fallback if API empty
+  const TICKER_SYMBOLS = nomfonds.length > 0 ? nomfonds : [
+    "CFG MARCHÉ MONÉTAIRE",
+    "ATTIJARI MONÉTAIRE",
+    "CDG CAPITAL TRÉSOR",
+    "BMCE CAPITAL OBLIG",
+    "WAFA OBLIGATIONS",
+    "ATTIJARI OBLIGATAIRE",
+    "CFG PERFORMANCE",
+    "WAFA ACTIONS",
+    "ATTIJARI ACTIONS",
+    "CDG CAPITAL ACTIONS",
+    "BMCE CAPITAL ACTIONS",
+    "CFG DIVERSIFIÉ",
+    "WAFA DIVERSIFIÉ",
+    "ATTIJARI DIVERSIFIÉ",
+    "CDG CAPITAL DIVERSIFIÉ",
+    "BMCE CAPITAL DIVERSIFIÉ",
+    "CFG CROISSANCE",
+    "WAFA CROISSANCE",
+    "ATTIJARI CROISSANCE",
+    "CDG CAPITAL CROISSANCE",
+  ];
+
   // ── init ──────────────────────────────────────────────────────────────────
   const init = useCallback((w, h) => {
     const s = stateRef.current;
@@ -157,9 +174,9 @@ const AnimatedBubbleParticles = ({
     s.h = h;
     s.chartLines   = Array.from({ length: 7 },  (_, i) => makeChartLine(w, h, i));
     s.candlesticks = Array.from({ length: 28 },  () => makeCandlestick(w, h, true));
-    s.tickers      = Array.from({ length: 18 },  () => makeTicker(w, h, true));
+    s.tickers      = Array.from({ length: 18 },  () => makeTicker(w, h, TICKER_SYMBOLS, true));
     s.sparks       = Array.from({ length: 6  },  () => makeSpark(w, h));
-  }, []);
+  }, [TICKER_SYMBOLS]);
 
   // ── draw ──────────────────────────────────────────────────────────────────
   const draw = useCallback((ctx) => {
@@ -281,7 +298,7 @@ const AnimatedBubbleParticles = ({
       ctx.fillText(tk.price, tk.x, tk.y + tk.fontSize + 2);
       ctx.restore();
 
-      if (tk.y < -40) return makeTicker(w, h, false);
+      if (tk.y < -40) return makeTicker(w, h, TICKER_SYMBOLS, false);
       return tk;
     });
 

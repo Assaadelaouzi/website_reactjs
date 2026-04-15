@@ -106,16 +106,6 @@ const Historique_vl = () => {
           <h2 className="text-3xl font-bold font-['Outfit'] tracking-tight">Historique des VLs</h2>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Consultez et ajoutez les historiques de valeurs liquidatives par jour.</p>
         </div>
-        <div className="flex gap-3">
-          <button 
-            onClick={handleAddToday}
-            disabled={isLoading}
-            className="flex items-center gap-2 bg-gradient-to-r from-[#1A3668] to-[#00AEEF] hover:shadow-lg hover:shadow-[#00AEEF]/20 text-white px-5 py-3 rounded-2xl font-bold transition-all transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50"
-          >
-            {isLoading ? <Clock size={20} className="animate-spin" /> : <Plus size={20} />}
-            <span>Ajouter Aujourd'hui</span>
-          </button>
-        </div>
       </div>
 
       {/* Error Alert */}

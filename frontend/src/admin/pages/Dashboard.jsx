@@ -27,7 +27,7 @@ const Dashboard = () => {
   const fetchTraffic = async () => {
     try {
       setLoading(true);
-      const res = await API.get('/traffic');
+      const res = await API.get('/traffic/traffic');
       setTraffic(res.data);
     } catch (err) {
       console.error('Error fetching traffic:', err);

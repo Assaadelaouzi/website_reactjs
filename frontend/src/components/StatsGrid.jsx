@@ -31,10 +31,10 @@ const StatCard = ({ title, value, sub, icon: Icon, delay }) => (
 
 const StatsGrid = () => {
   const stats = [
-    { title: 'Encours Total', value: '$4.2B+', sub: '+12.4%', icon: Landmark, delay: 0.1 },
-    { title: 'VNI Actuelle', value: '$142.85', sub: '+0.85%', icon: DollarSign, delay: 0.2 },
-    { title: 'Rendement Annualisé', value: '18.42%', sub: 'Cible 15%', icon: TrendingUp, delay: 0.3 },
-    { title: 'Investisseurs Actifs', value: '1 240', sub: 'Institutionnel', icon: Users, delay: 0.4 },
+    { title: 'fonds gérés', value: '6', sub: '+12.4%', icon: TrendingUp, delay: 0.1 },
+    { title: 'actifs sous gestion', value: '142.85 MAD', sub: '+0.85%', icon: DollarSign, delay: 0.2 },
+    { title: 'clients actifs', value: '200', sub: '15%', icon: Users, delay: 0.3 },
+    { title: 'clients actifs', value: '200', sub: '15%', icon: Users, delay: 0.3 },
   ];
 
   return (

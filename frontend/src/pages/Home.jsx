@@ -17,14 +17,14 @@ export default function Home() {
         </section>
 
         {/* Analytics & Distribution Grid */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-20">
+        {/* <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-20">
           <div className="lg:col-span-8">
             <ChartAnalytics />
           </div>
           <div className="lg:col-span-4">
             <AssetsAllocation />
           </div>
-        </section>
+        </section> */}
 
         {/* Informational Section */}
         <section className="max-w-4xl mx-auto p-12 rounded-3xl border border-primary/10 glass-card mb-20">

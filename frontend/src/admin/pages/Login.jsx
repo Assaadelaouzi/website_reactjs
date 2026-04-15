@@ -16,8 +16,14 @@ export default function Login({ setLoggedIn }) {
     setError('');
     setIsLoading(true);
     
+    if (!username.trim() || !password.trim()) {
+      setError('Please enter username and password');
+      setIsLoading(false);
+      return;
+    }
+    
     try {
-      const res = await API.post('/login', { username, password });
+      const res = await API.post('/auth/login', { username, password });
       localStorage.setItem('token', res.data.token);
       setLoggedIn(true);
       navigate('/admin'); // Redirect to dashboard

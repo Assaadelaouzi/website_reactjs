@@ -1,10 +1,12 @@
 import React from 'react';
 import { Landmark, Mail, Phone, MapPin, Globe, MessageCircle } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import LogoDark from '../assets/Logo-Dark.png';
+import LogoLight from '../assets/Logo-Light.png';
 
 const Footer = () => {
   const { theme } = useTheme();
-  const logo = theme === 'dark' ? 'Logo-Dark.png' : 'Logo-Light.png';
+  const logo = theme === 'dark' ? LogoDark : LogoLight;
   return (
     <footer className="bg-card border-t border-border-light dark:border-border-dark pt-24 pb-12 transition-colors duration-300">
       <div className="container">

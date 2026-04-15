@@ -19,6 +19,7 @@ import {
   Moon,
   History,
   ShieldCheck,
+  User,
 } from 'lucide-react';
 
 const AdminLayout = () => {
@@ -35,14 +36,11 @@ const AdminLayout = () => {
   const navItems = [
     { name: 'Tableau de bord', icon: LayoutDashboard, path: '/admin/dashboard' },
     { name: 'Fonds', icon: Briefcase, path: '/admin/funds' },
-    { name: 'VL', icon: TrendingUp , path: '/admin/vl' },
-    { name: 'Utilisateurs', icon: Users, path: '/admin/users' },
-    { name: 'Paramètres', icon: Settings, path: '/admin/settings' },
-    { name: 'Historique VL', icon: History, path: '/admin/historique_vl' },
+    { name: 'Mon Profil', icon: User, path: '/admin/profile' },
   ];
 
   const handleLogout = () => {
-    // TODO: Clear auth tokens or user state here
+    localStorage.removeItem('token');
     navigate('/admin/login');
   };
   

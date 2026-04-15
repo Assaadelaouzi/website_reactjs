@@ -47,14 +47,6 @@ export default function About() {
     }
   ];
 
-  const funds = [
-    { name: "FCP Optima Équilibre", desc: "Fonds diversifié combinant actions et obligations, visant une gestion équilibrée du couple rendement/risque.", icon: <PieChart size={24} className="text-emerald-500" /> },
-    { name: "FCP Optima Performance", desc: "Fonds actions orienté vers la recherche de performance à long terme, s'appuyant sur les opportunités du marché boursier marocain.", icon: <TrendingUp size={24} className="text-blue-500" /> },
-    { name: "FCP Optima Monétaire", desc: "Fonds monétaire dédié à la gestion de trésorerie, avec un objectif de préservation du capital et de liquidité quotidienne.", icon: <DollarSign size={24} className="text-amber-500" /> },
-    { name: "FCP Optima Dynamique", desc: "Fonds obligataire court terme, adapté aux placements à horizon court, offrant une performance optimisée dans un cadre de risque maîtrisé.", icon: <Activity size={24} className="text-purple-500" /> },
-    { name: "FCP Optima Souverain", desc: "Fonds obligataire moyen-long terme investi à hauteur de 90 % en bons du Trésor, répondant aux exigences prudentielles des investisseurs institutionnels.", icon: <Lock size={24} className="text-indigo-500" /> },
-    { name: "FCP Optima Obligataire", desc: "Fonds obligataire moyen-long terme, reposant sur une stratégie diversifiée sur la courbe de taux afin de capter les opportunités du marché obligataire.", icon: <Target size={24} className="text-rose-500" /> }
-  ];
 
   return (
     <div className="pt-32 pb-20 px-6 sm:px-10 lg:px-20 max-w-7xl mx-auto min-h-screen relative overflow-hidden">
@@ -157,41 +149,6 @@ export default function About() {
               </div>
               <h3 className="text-2xl font-bold text-main mb-4">{val.title}</h3>
               <p className="text-dim leading-relaxed font-light">{val.desc}</p>
-            </motion.div>
-          ))}
-        </div>
-      </motion.section>
-
-      {/* Fonds Section */}
-      <motion.section
-        initial="hidden"
-        whileInView="visible"
-        id='funds'
-        viewport={{ once: true, margin: "-100px" }}
-        variants={staggerContainer}
-      >
-        <motion.div variants={fadeInUp} className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 text-main">Nos <span className="text-brand-secondary">Fonds</span></h2>
-          <p className="max-w-2xl mx-auto text-dim text-lg font-light">
-            Notre gamme initiale se compose de six fonds agréés, conçus pour couvrir les principales classes d’actifs et répondre à différents profils de risque et horizons d’investissement.
-          </p>
-        </motion.div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {funds.map((fund, idx) => (
-            <motion.div
-              key={idx}
-              variants={fadeInUp}
-              whileHover={{ scale: 1.02 }}
-              className="glass p-8 rounded-[1.5rem] border border-border-light dark:border-border-dark hover:border-brand-blue/30 transition-all duration-300 bg-white/40 dark:bg-card/40 backdrop-blur-lg flex flex-col group shadow-sm hover:shadow-xl"
-            >
-              <div className="flex items-center gap-4 mb-5">
-                <div className="p-3.5 bg-white dark:bg-dark-background rounded-xl shadow-sm border border-border-light dark:border-border-dark group-hover:shadow-md transition-shadow">
-                  {fund.icon}
-                </div>
-                <h3 className="font-bold text-lg text-main leading-tight">{fund.name}</h3>
-              </div>
-              <p className="text-dim text-[15px] font-light leading-relaxed flex-grow">{fund.desc}</p>
             </motion.div>
           ))}
         </div>

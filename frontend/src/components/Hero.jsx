@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { ChevronRight, ArrowUpRight } from 'lucide-react';
 import AnimatedBubbleParticles from '../components/AnimatedBubbleParticles';
+import { href } from 'react-router-dom';
 
 const Hero = () => {
   return (
@@ -80,6 +81,7 @@ const Hero = () => {
                   backgroundColor: "#008CBF", 
                   boxShadow: "0px 15px 30px rgba(0, 174, 239, 0.6)"
                 }}
+                onClick={() => window.location.href = "/fond"}
                 whileTap={{ scale: 0.95 }}
                 className="group flex px-8 py-4 rounded-full font-bold text-white text-base items-center gap-2 transition-all duration-300 relative overflow-hidden border border-transparent hover:border-white/20"
               >
@@ -89,16 +91,6 @@ const Hero = () => {
                 </span>
                 {/* Shine effect on hover */}
                 <div className="absolute top-0 bottom-0 left-[-100%] w-full group-hover:translate-x-[250%] transition-transform duration-[1.5s] ease-in-out bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-[30deg] z-0"></div>
-              </motion.button>
-
-
-              {/* Secondary Button */}
-              <motion.button 
-                whileHover={{ scale: 1.05, y: -2 }}
-                whileTap={{ scale: 0.95 }}
-                className="glass px-8 py-4 rounded-full font-bold text-base border border-border-light dark:border-border-dark hover:border-brand-secondary text-main hover:bg-brand-secondary/5 transition-all flex items-center gap-2 backdrop-blur-xl bg-card/60"
-              >
-                Relations Investisseurs <ArrowUpRight size={20} />
               </motion.button>
             </motion.div>
 

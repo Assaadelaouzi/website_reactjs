@@ -1,74 +1,152 @@
 [
-    {
-        "id": 1001,
-        "Fonds": "FCP AFG CASH MANAGEMENT",
-        "CLASSIFICATION": "MONETAIRE",
-        "FréquenceVL": "Quotidienne",
-        "Description": "Placez vos excédents de trésorerie dans notre Fonds Monétaire investi exclusivement en dette souveraine, en émetteurs financiers et en EEP(*) de premier rang",
-        "Note_information": "http://localhost:5000/data/Notes_information_fonds/monthly-factsheet-fr0010251660-fra-fra-institutionnel-amundi-20260228.pdf",
-        "Fiche_signaletique": "http://localhost:5000/data/Notes_information_fonds/NI_FCP_OPTIMA_MONETAIRE.pdf"
+  {
+    "id": 1775840777590,
+    "identite": {
+      "nom": "FCP Optima Obligataire ",
+      "categorie": "OMLT",
+      "devise": "MAD",
+      "Benchmark": "MBI Global"
     },
-    {
-        "id": 1002,
-        "Fonds": "FCP AFG LIQUIDITY FUND",
-        "CLASSIFICATION": "OCT",
-        "FréquenceVL": "Quotidienne",
-        "Description": "Placez votre épargne dans un Fonds générateur de rendement régulier avec un risque de Taux et de Crédit maîtrisé",
-        "Note_information": "http://localhost:5000/data/Notes_information_fonds/NI FCP DELIQUIDITY.pdf",
-        "Fiche_signaletique": "http://localhost:5000/data/Notes_information_fonds/NI FCP DELIQUIDITY.pdf"
+    "fonctionnement": {
+      "Valorisation": "Quotidienne"
     },
-    {
-        "id": 1003,
-        "Fonds": "FCP AFG INCOME FUND",
-        "CLASSIFICATION": "OMLT",
-        "FréquenceVL": "Quotidienne",
-        "Description": "Tirez profit d’une stratégie de gestion ultra-active, génératrice de performance sur l’ensemble de la courbe, avec une liquidité quotidienne et un risque de crédit maîtrisé",
-        "Note_information": "../data/Notes_information_fonds/NI FCP INCOME.pdf",
-        "Fiche_signaletique": "../data/Notes_information_fonds/NI FCP INCOME.pdf"
+    "performance": {
+      "VL": 1000,
+      "Date": ""
     },
-    {
-        "id": 1004,
-        "Fonds": "FCP AFG GOV BOND FUND",
-        "CLASSIFICATION": "OMLT",
-        "FréquenceVL": "Quotidienne",
-        "Description": "Placer dans un Fonds investi à 90% en titres de créances émis ou garantis par l’Etat et géré dynamiquement dans une fourchette de sensibilité de 4 à 8",
-        "Note_information": "../data/Notes_information_fonds/NI FCP OPTIMA DYNAMIQUE.pdf",
-        "Fiche_signaletique": "../data/Notes_information_fonds/NI FCP OPTIMA DYNAMIQUE.pdf"
+    "risques": {
+      "niveau": 3
     },
-    {
-        "id": 1005,
-        "Fonds": "FCP AFG ACTIVE BOND FUND",
-        "CLASSIFICATION": "OMLT",
-        "FréquenceVL": "Quotidienne",
-        "Description": "Maximiser votre rendement en investissant dans une stratégie de gestion obligataire ultra-active avec un canal de sensibilité allant de 4 à 8, renforcée par une approche de diversification sélective et opportuniste sur le marché Actions.",
-        "Note_information": "../data/Notes_information_fonds/NI FCP ACTIVE BOND.pdf",
-        "Fiche_signaletique": "../data/Notes_information_fonds/NI FCP ACTIVE BOND.pdf"
+    "documents": {
+      "note_information": "http://localhost:5000/data/Notes_information_fonds/1776183665852-NI_FCP_OPTIMA_OBLIGATAIRE.pdf",
+      "inventaire": "http://localhost:5000/data/Inventaire_fonds/1776073242268-Inventaire_FCP_OPTIMA_OBLIGATAIRE.pdf",
+      "bulletin_souscription": "http://localhost:5000/data/Bulletin_souscription_fonds/test.pdf"
     },
-    {
-        "id": 1006,
-        "Fonds": "FCP AFG OPTIMAL FUND",
-        "CLASSIFICATION": "Diversifiée",
-        "FréquenceVL": "Quotidienne",
-        "Description": "Optimisez vos placements grâce à une stratégie d’allocation équilibrée et flexible conciliant recherche de performance et objectif de maîtrise des risques.",
-        "Note_information": "../data/Notes_information_fonds/NI FCP OPTIMA.pdf",
-        "Fiche_signaletique": "../data/Notes_information_fonds/NI FCP OPTIMA.pdf"
+    "description": "Fonds obligataire moyen-long terme, avec une stratégie plus diversifiée sur la courbe de taux pour capter les opportunités du marché obligataire."
+  },
+  {
+    "id": 1775840814368,
+    "identite": {
+      "nom": "FCP Optima Souverain ",
+      "categorie": "OMLT ",
+      "devise": "MAD",
+      "Benchmark": " MBI Global"
     },
-    {
-        "id": 1007,
-        "Fonds": "FCP AFG BALANCED FUND",
-        "CLASSIFICATION": "Diversifiée",
-        "FréquenceVL": "Quotidienne",
-        "Description": "Optimisez vos placements grâce à une stratégie d’allocation diversifiée/offensive visant à maximiser la performance tout en tirant profit des vertus de la diversification.",
-        "Note_information": "../data/Notes_information_fonds/NI FCP BALANCED.pdf",
-        "Fiche_signaletique": "../data/Notes_information_fonds/NI FCP BALANCED.pdf"
+    "fonctionnement": {
+      "Valorisation": "Quotidienne"
     },
-    {
-        "id": 1008,
-        "Fonds": "FCP AFG DYNAMIC FUND",
-        "CLASSIFICATION": "Actions",
-        "FréquenceVL": "Quotidienne",
-        "Description": "Profitez d’une gestion active maximisant l’ensemble des leviers de performance tout en assurant une liquidité quotidienne.",
-        "Note_information": "../data/Notes_information_fonds/NI FCP DYNAMIQUE.pdf",
-        "Fiche_signaletique": "http://localhost:5000/data/Notes_information_fonds/monthly-factsheet-fr0010251660-fra-fra-institutionnel-amundi-20260228.pdf"
-    }
+    "performance": {
+      "VL": 1000,
+      "Date": ""
+    },
+    "risques": {
+      "niveau": 2
+    },
+    "documents": {
+      "note_information": "http://localhost:5000/data/Notes_information_fonds/1776073260452-NI_FCP_OPTIMA_SOUVERAIN.pdf",
+      "inventaire": "http://localhost:5000/data/Inventaire_fonds/1776073264496-Inventaire_FCP_OPTIMA_SOUVERAIN.pdf",
+      "bulletin_souscription": "http://localhost:5000/data/Bulletin_souscription_fonds/test.pdf"
+    },
+    "description": "Fonds obligataire moyen-long terme, investi à hauteur de 90% en bons du Trésor, répondant aux exigences prudentielles des investisseurs institutionnels."
+  },
+  {
+    "id": 1776069040215,
+    "identite": {
+      "nom": "FCP Optima Monétaire",
+      "categorie": " Monétaire",
+      "devise": "MAD",
+      "Benchmark": "MONIA"
+    },
+    "fonctionnement": {
+      "Valorisation": "Quotidienne"
+    },
+    "performance": {
+      "VL": 1000,
+      "Date": ""
+    },
+    "risques": {
+      "niveau": 1
+    },
+    "documents": {
+      "note_information": "http://localhost:5000/data/Notes_information_fonds/1776073217563-NI_FCP_OPTIMA_MONETAIRE.pdf",
+      "inventaire": "http://localhost:5000/data/Inventaire_fonds/1776073221580-Inventaire_FCP_OPTIMA_MONETAIRE.pdf",
+      "bulletin_souscription": ""
+    },
+    "description": "Fonds monétaire, destiné à la gestion de trésorerie avec un objectif de préservation du capital et de liquidité quotidienne."
+  },
+  {
+    "id": 1776069068817,
+    "identite": {
+      "nom": "FCP Optima Dynamique ",
+      "categorie": "OCT",
+      "devise": "MAD",
+      "Benchmark": "MBI CT"
+    },
+    "fonctionnement": {
+      "Valorisation": "Quotidienne"
+    },
+    "performance": {
+      "VL": 1000,
+      "Date": ""
+    },
+    "risques": {
+      "niveau": 3
+    },
+    "documents": {
+      "note_information": "http://localhost:5000/data/Notes_information_fonds/1776073274042-NI_FCP_OPTIMA_DYNAMIQUE.pdf",
+      "inventaire": "http://localhost:5000/data/Inventaire_fonds/1776073278135-Inventaire_FCP_OPTIMA_DYNAMIQUE.pdf",
+      "bulletin_souscription": ""
+    },
+    "description": "Fonds obligataire court terme, adapté aux placements à court horizon avec une performance optimisée et un risque maîtrisé."
+  },
+  {
+    "id": 1776069117942,
+    "identite": {
+      "nom": "FCP Optima Performance",
+      "categorie": "Action",
+      "devise": "MAD",
+      "Benchmark": "MASI"
+    },
+    "fonctionnement": {
+      "Valorisation": "Quotidienne"
+    },
+    "performance": {
+      "VL": 1000,
+      "Date": ""
+    },
+    "risques": {
+      "niveau": 8
+    },
+    "documents": {
+      "note_information": "http://localhost:5000/data/Notes_information_fonds/1776073287718-NI_FCP_OPTIMA_PERFORMANCE.pdf",
+      "inventaire": "http://localhost:5000/data/Inventaire_fonds/1776073291362-Inventaire_FCP_OPTIMA_PERFORMANCE.pdf",
+      "bulletin_souscription": ""
+    },
+    "description": "Fonds actions, orienté vers la recherche de performance à long terme en capitalisant sur les opportunités du marché boursier marocain."
+  },
+  {
+    "id": 1776069144411,
+    "identite": {
+      "nom": "FCP Optima Equilibre",
+      "categorie": "Diversifié",
+      "devise": "MAD",
+      "Benchmark": "60% MBI Global + 40% MASI"
+    },
+    "fonctionnement": {
+      "Valorisation": "Quotidienne"
+    },
+    "performance": {
+      "VL": 1000,
+      "Date": ""
+    },
+    "risques": {
+      "niveau": 7
+    },
+    "documents": {
+      "note_information": "http://localhost:5000/data/Notes_information_fonds/1776073299083-NI_FCP_OPTIMA_EQUILIBRE.pdf",
+      "inventaire": "http://localhost:5000/data/Inventaire_fonds/1776183677286-Inventaire_FCP_OPTIMA_EQUILIBRE.pdf",
+      "bulletin_souscription": ""
+    },
+    "description": "Fonds diversifié, combinant actions et obligations pour une gestion équilibrée du couple rendement/risque."
+  }
 ]

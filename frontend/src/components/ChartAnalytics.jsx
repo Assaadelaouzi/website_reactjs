@@ -44,13 +44,13 @@ const ChartAnalytics = () => {
     yaxis: {
       labels: {
         style: { colors: isDark ? '#94A3B8' : '#475569', fontFamily: 'Inter' },
-        formatter: (val) => `$${val}k`,
+        formatter: (val) => `${val}k MAD`,
       },
     },
     tooltip: {
       theme: isDark ? 'dark' : 'light',
       x: { show: true },
-      y: { formatter: (val) => `$${val.toLocaleString()}` },
+      y: { formatter: (val) => `${val.toLocaleString()} MAD` },
     },
   };
 

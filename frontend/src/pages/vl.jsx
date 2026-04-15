@@ -1,40 +1,39 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import axios from 'axios';
+import API from '../api'; // Import the configured Axios instance
 
 export default function VL() {
-    const [allData, setAllData] = useState([]);
     
-    // Default to yesterday
+    
+    // Default to yesterday (DD-MM-YYYY format to match backend data)
     const getYesterdayDate = () => {
         const d = new Date();
         d.setDate(d.getDate() - 1);
-        return d.toISOString().split('T')[0];
+        const day = String(d.getDate()).padStart(2, '0');
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const year = d.getFullYear();
+        return `${day}-${month}-${year}`;
     };
     
     const [selectedDate, setSelectedDate] = useState(getYesterdayDate());
     const [tablevl, setTablevl] = useState([]);
-
-    useEffect(() => {
-        axios.get('http://localhost:5000/vls')
+    const [loading, setLoading] = useState(false);
+    useEffect(() => {setLoading(true);
+        // Fetch data specifically for the selected date from your backend
+        API.get(`/vls`, { params: { date: selectedDate } })
             .then(res => {
-                if (Array.isArray(res.data)) {
-                    setAllData(res.data);
-                }
+                console.log(`✅ Data received for ${selectedDate}:`, res.data);
+                // The backend now returns only the data for that date
+                const entries = res.data.map(d => ({ ...d.vls, id: d.id }));
+                setTablevl(entries);
             })
-            .catch(err => console.error("Could not fetch VLs:", err));
-    }, []);
+            .catch(err => {
+                console.error("❌ API ERROR:", err.response?.data || err.message);
+                setTablevl([]); // Clear table on error
+            })
+            .finally(() => setLoading(false));
+    }, [selectedDate]);
 
-    useEffect(() => {
-        if (allData.length > 0) {
-            const dayData = allData.find(d => d.date === selectedDate);
-            if (dayData && Array.isArray(dayData.vls)) {
-                setTablevl(dayData.vls);
-            } else {
-                setTablevl([]);
-            }
-        }
-    }, [selectedDate, allData]);
 
     const fadeInUp = {
         hidden: { opacity: 0, y: 30 },
@@ -84,9 +83,13 @@ export default function VL() {
                         <input 
                             id="datePicker"
                             type="date"
-                            value={selectedDate}
+                            value={selectedDate ? selectedDate.split('-').reverse().join('-') : ''}
                             max={new Date().toISOString().split('T')[0]}
-                            onChange={(e) => setSelectedDate(e.target.value)}
+                            onChange={(e) => {
+                                const isoDate = e.target.value;
+                                const [year, month, day] = isoDate.split('-');
+                                setSelectedDate(`${day}-${month}-${year}`);
+                            }}
                             className="bg-transparent border-none p-0 text-main font-bold focus:outline-none focus:ring-0 cursor-pointer dark:[color-scheme:dark]"
                         />
                     </div>
@@ -108,14 +111,26 @@ export default function VL() {
                                 <th className="px-6 py-5 text-xs font-bold uppercase tracking-wider text-dim">Classification</th>
                                 <th className="px-6 py-5 text-xs font-bold uppercase tracking-wider text-dim text-right">Actif Net (MAD)</th>
                                 <th className="px-6 py-5 text-xs font-bold uppercase tracking-wider text-dim text-right">Valeur Liquidative</th>
-                                <th className="px-6 py-5 text-xs font-bold uppercase tracking-wider text-dim text-center">Perf.</th>
+                                <th className="px-6 py-5 text-xs font-bold uppercase tracking-wider text-dim text-center">Perf (YTD)</th>
                                 <th className="px-6 py-5 text-xs font-bold uppercase tracking-wider text-dim text-center">Comm. Souscription</th>
                                 <th className="px-6 py-5 text-xs font-bold uppercase tracking-wider text-dim text-center">Comm. Rachat</th>
                             </tr>
                         </thead>
                         <motion.tbody variants={containerVariants}>
-                            <AnimatePresence>
-                                {tablevl.length > 0 ? (
+                            <AnimatePresence mode="wait">
+                                {loading ? (
+                                    <motion.tr 
+                                        key="loading"
+                                        initial={{ opacity: 0 }}
+                                        animate={{ opacity: 1 }}
+                                        exit={{ opacity: 0 }}
+                                    >
+                                        <td colSpan="7" className="px-6 py-20 text-center">
+                                            <div className="w-8 h-8 border-4 border-brand-blue border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                                            <p className="text-dim font-medium">Chargement des données...</p>
+                                        </td>
+                                    </motion.tr>
+                                ) : tablevl.length > 0 ? (
                                     tablevl.map((item, index) => (
                                         <motion.tr 
                                             initial={{ opacity: 0, y: 10 }}
@@ -133,22 +148,31 @@ export default function VL() {
                                             </td>
                                             <td className="px-6 py-5">
                                                 <span className="px-3 py-1 rounded-full text-[11px] font-bold tracking-wider bg-brand-blue/10 text-brand-blue border border-brand-blue/20">
-                                                    {item.CLASSIFICATION}
+                                                    {item.Classification}
                                                 </span>
                                             </td>
-                                            <td className="px-6 py-5 text-right font-medium text-main">{item.ACTIF_NET_MAD}</td>
-                                            <td className="px-6 py-5 text-right font-bold text-brand-secondary">{item.VALEUR_LIQUIDATIVE}</td>
+                                            <td className="px-6 py-5 text-right font-medium text-main">
+                                                {typeof item.AN === 'number' ? item.AN.toLocaleString('fr-FR', { minimumFractionDigits: 2 }) : item.AN}
+                                            </td>
+                                            <td className="px-6 py-5 text-right font-bold text-brand-secondary">
+                                                {typeof item.VL === 'number' ? item.VL.toLocaleString('fr-FR', { minimumFractionDigits: 2 }) : item.VL}
+                                            </td>
                                             <td className="px-6 py-5 text-center">
-                                                <span className={`inline-flex items-center justify-center gap-1 font-bold px-2 py-1 rounded-lg ${typeof item.PERFORMANCE === 'string' && item.PERFORMANCE.startsWith('-') ? 'text-red-500 bg-red-500/10' : 'text-emerald-500 bg-emerald-500/10'}`}>
-                                                    {item.PERFORMANCE}
+                                                <span className={`inline-flex items-center justify-center gap-1 font-bold px-2 py-1 rounded-lg ${Number(item.YTD) < 0 ? 'text-red-500 bg-red-500/10' : 'text-emerald-500 bg-emerald-500/10'}`}>
+                                                    {typeof item.YTD === 'number' ? `${(item.YTD * 100).toFixed(2)}%` : item.YTD}
                                                 </span>
                                             </td>
-                                            <td className="px-6 py-5 text-center text-dim font-medium">{item.COMMISSIONS_SOUSCRIPTION}</td>
-                                            <td className="px-6 py-5 text-center text-dim font-medium">{item.COMMISSIONS_RACHAT}</td>
+                                            <td className="px-6 py-5 text-center text-dim font-medium">
+                                                {typeof item.Commissiondesouscription === 'number' ? `${(item.Commissiondesouscription * 100).toFixed(2)}%` : item.Commissiondesouscription}
+                                            </td>
+                                            <td className="px-6 py-5 text-center text-dim font-medium">
+                                                {typeof item.Commissionderachat === 'number' ? `${(item.Commissionderachat * 100).toFixed(2)}%` : item.Commissionderachat}
+                                            </td>
                                         </motion.tr>
                                     ))
                                 ) : (
                                     <motion.tr
+                                        key="no-data"
                                         initial={{ opacity: 0 }}
                                         animate={{ opacity: 1 }}
                                         exit={{ opacity: 0 }}

@@ -5,13 +5,71 @@ import { Plus, Edit2, Trash2, X, AlertCircle, Save } from 'lucide-react';
 import API from '../../api';
 
 const initialFormState = {
-  Fonds: '',
-  CLASSIFICATION: '',
-  FréquenceVL: '',
-  Description: '',
-  Note_information: '',
-  Fiche_signaletique: ''
+  nom: '',
+  categorie: '',
+  devise: 'MAD',
+  Benchmark: '',
+  Valorisation: 'Quotidienne',
+  VL: 1000,
+  Date: '',
+  niveau: '',
+  note_information: '',
+  inventaire: '',
+  bulletin_souscription: '',
+  description: ''
 };
+
+// Flatten a nested fund object into form fields
+const flattenFund = (fund) => ({
+  nom: fund.identite?.nom || '',
+  categorie: fund.identite?.categorie || '',
+  devise: fund.identite?.devise || 'MAD',
+  Benchmark: fund.identite?.Benchmark || '',
+  Valorisation: fund.fonctionnement?.Valorisation || 'Quotidienne',
+  VL: fund.performance?.VL || 1000,
+  Date: fund.performance?.Date || '',
+  niveau: fund.risques?.niveau || '',
+  note_information: fund.documents?.note_information || '',
+  inventaire: fund.documents?.inventaire || '',
+  bulletin_souscription: fund.documents?.bulletin_souscription || '',
+  description: fund.description || '',
+});
+
+// Build nested fund object from flat form data
+const buildFundPayload = (formData, id = null) => {
+  const payload = {
+    identite: {
+      nom: formData.nom,
+      categorie: formData.categorie,
+      devise: formData.devise,
+      Benchmark: formData.Benchmark,
+    },
+    fonctionnement: {
+      Valorisation: formData.Valorisation,
+    },
+    performance: {
+      VL: formData.VL,
+      Date: formData.Date,
+    },
+    risques: {
+      niveau: formData.niveau,
+    },
+    documents: {
+      note_information: formData.note_information,
+      inventaire: formData.inventaire,
+      bulletin_souscription: formData.bulletin_souscription,
+    },
+    description: formData.description,
+  };
+  if (id) payload.id = id;
+  
+  // Ensure numerical types
+  if (payload.performance) payload.performance.VL = Number(payload.performance.VL);
+  if (payload.risques) payload.risques.niveau = Number(payload.risques.niveau);
+  
+  return payload;
+};
+
 
 
 const Funds = () => {
@@ -31,7 +89,7 @@ const Funds = () => {
 
   const fetchFunds = async () => {
     try {
-      const res = await API.get('/fonds');
+      const res = await API.get('/funds');
       setFunds(res.data);
     } catch (err) {
       console.error(err);
@@ -45,7 +103,7 @@ const Funds = () => {
     setError('');
     if (fund) {
       setEditingId(fund.id);
-      setFormData(fund);
+      setFormData(flattenFund(fund));
     } else {
       setEditingId(null);
       setFormData(initialFormState);
@@ -66,11 +124,13 @@ const Funds = () => {
     setError('');
     
     try {
+      const payload = buildFundPayload(formData, editingId || undefined);
       if (editingId) {
-        const res = await API.put(`/fonds/${editingId}`, formData);
+        const res = await API.put(`/funds/${editingId}`, payload);
         setFunds(funds.map(f => f.id === editingId ? res.data : f));
       } else {
-        const res = await API.post('/fonds', formData);
+        const res = await API.post('/funds', payload);
+        setFunds(prev => [...prev, res.data]);
       }
       closeModal();
       showSuccess(editingId ? "Fonds modifié avec succès." : "Fonds ajouté avec succès.");
@@ -85,7 +145,7 @@ const Funds = () => {
   const handleDelete = async (id) => {
     if (!window.confirm('Êtes-vous sûr de vouloir supprimer ce fonds ?')) return;
     try {
-      await API.delete(`/fonds/${id}`);
+      await API.delete(`/funds/${id}`);
       setFunds(funds.filter(f => f.id !== id));
       showSuccess("Fonds supprimé avec succès.");
     } catch (err) {
@@ -94,35 +154,46 @@ const Funds = () => {
   };
 
   // PDF Upload state
-  const [isUploading, setIsUploading] = useState({ note: false, sheet: false });
+const [isUploading, setIsUploading] = useState({
+  note_information: false,
+  inventaire: false,
+  bulletin_souscription: false
+});
 
-  const handleUpload = async (e, field) => {
-    const file = e.target.files[0];
-    if (!file) return;
+const handleUpload = async (e, field) => {
+  const file = e.target.files[0];
+  if (!file) return;
 
-    if (file.type !== 'application/pdf') {
-      alert('Veuillez sélectionner un fichier PDF.');
-      return;
-    }
+  if (file.type !== 'application/pdf') {
+    alert('Veuillez sélectionner un fichier PDF.');
+    return;
+  }
 
-    const typeKey = field === 'Note_information' ? 'note' : 'sheet';
-    setIsUploading(prev => ({ ...prev, [typeKey]: true }));
+  // ✅ use field directly
+  setIsUploading(prev => ({ ...prev, [field]: true }));
 
-    const uploadData = new FormData();
-    uploadData.append('pdf', file);
+  const uploadData = new FormData();
+  uploadData.append('type', field); // Append type BEFORE file for multer to see it in req.body
+  uploadData.append('pdf', file);
 
-    try {
-      const res = await API.post('/upload', uploadData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-      setFormData(prev => ({ ...prev, [field]: res.data.url }));
-    } catch (err) {
-      console.error(err);
-      alert(err.response?.data?.message || 'Échec du téléchargement.');
-    } finally {
-      setIsUploading(prev => ({ ...prev, [typeKey]: false }));
-    }
-  };
+  try {
+    const res = await API.post('/upload', uploadData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+
+    setFormData(prev => ({
+      ...prev,
+      [field]: res.data.url
+    }));
+
+  } catch (err) {
+    console.error(err);
+    alert(err.response?.data?.message || 'Échec du téléchargement.');
+  } finally {
+    setIsUploading(prev => ({ ...prev, [field]: false }));
+  }
+};
+
 
   return (
     <div className="text-custom-primary animate-fade-in">
@@ -156,8 +227,8 @@ const Funds = () => {
             <thead>
               <tr className="bg-gray-50 dark:bg-white/5 border-b border-gray-200 dark:border-white/10">
                 <th className="px-6 py-4 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Nom du Fonds</th>
-                <th className="px-6 py-4 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Classification</th>
-                <th className="px-6 py-4 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Fréquence</th>
+                <th className="px-6 py-4 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">categorie</th>
+                <th className="px-6 py-4 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Benchmark</th>
                 <th className="px-6 py-4 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider text-right">Actions</th>
               </tr>
             </thead>
@@ -170,15 +241,15 @@ const Funds = () => {
                 funds.map((fund) => (
                   <tr key={fund.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors group">
                     <td className="px-6 py-4 font-semibold text-gray-900 dark:text-white">
-                      {fund.Fonds}
+                      {fund.identite?.nom}
                     </td>
                     <td className="px-6 py-4">
                       <span className="px-3 py-1 text-xs font-bold bg-[#1A3668]/10 text-[#1A3668] dark:bg-white/10 dark:text-gray-200 rounded-full border border-[#1A3668]/20 dark:border-white/20">
-                        {fund.CLASSIFICATION}
+                        {fund.identite?.categorie}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-600 dark:text-gray-400 font-medium">
-                      {fund.FréquenceVL}
+                      {fund.identite?.Benchmark}
                     </td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -241,82 +312,150 @@ const Funds = () => {
                 )}
                 
                 <form onSubmit={handleSubmit} className="space-y-5">
-                  
+
+                  {/* Identité */}
+                  <p className="text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 pb-1 border-b border-gray-100 dark:border-white/10">Identité</p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div className="space-y-1.5">
                       <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Nom du Fonds</label>
                       <input 
                         type="text" required
-                        value={formData.Fonds} onChange={e => setFormData({...formData, Fonds: e.target.value})}
+                        value={formData.nom} onChange={e => setFormData({...formData, nom: e.target.value})}
                         className="w-full bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#00AEEF]/50 focus:ring-1 focus:ring-[#00AEEF]/50 text-sm text-gray-900 dark:text-white"
                         placeholder="ex. FCP AFG OPTIMAL FUND"
                       />
                     </div>
-                    
                     <div className="space-y-1.5">
-                      <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Classification</label>
+                      <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">categorie</label>
                       <input 
                         type="text" required
-                        value={formData.CLASSIFICATION} onChange={e => setFormData({...formData, CLASSIFICATION: e.target.value})}
+                        value={formData.categorie} onChange={e => setFormData({...formData, categorie: e.target.value})}
                         className="w-full bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#00AEEF]/50 focus:ring-1 focus:ring-[#00AEEF]/50 text-sm text-gray-900 dark:text-white"
-                        placeholder="ex. Diversifiée"
+                        placeholder="ex. Diversifiée, Actions, OMLT..."
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Devise</label>
+                      <input 
+                        type="text"
+                        value={formData.devise} onChange={e => setFormData({...formData, devise: e.target.value})}
+                        className="w-full bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#00AEEF]/50 focus:ring-1 focus:ring-[#00AEEF]/50 text-sm text-gray-900 dark:text-white"
+                        placeholder="MAD"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Benchmark</label>
+                      <input 
+                        type="text"
+                        value={formData.Benchmark} onChange={e => setFormData({...formData, Benchmark: e.target.value})}
+                        className="w-full bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#00AEEF]/50 focus:ring-1 focus:ring-[#00AEEF]/50 text-sm text-gray-900 dark:text-white"
+                        placeholder="MONIA"
                       />
                     </div>
                   </div>
 
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Fréquence VL</label>
-                    <select 
-                      required
-                      value={formData.FréquenceVL} onChange={e => setFormData({...formData, FréquenceVL: e.target.value})}
-                      className="w-full bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#00AEEF]/50 focus:ring-1 focus:ring-[#00AEEF]/50 text-sm text-gray-900 dark:text-white"
-                    >
-                      <option value="" disabled>Sélectionner la Fréquence</option>
-                      <option value="Quotidienne">Quotidienne</option>
-                      <option value="Hebdomadaire">Hebdomadaire</option>
-                      <option value="Mensuelle">Mensuelle</option>
-                    </select>
+                  {/* Fonctionnement & Performance */}
+                  <div className="flex items-center gap-2 mb-4 mt-6">
+                    <p className="text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 pb-1 border-b border-gray-100 dark:border-white/10 flex-1">Fonctionnement & Performance</p>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div className="space-y-1.5">
+                      <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Valorisation</label>
+                      <select 
+                        required
+                        value={formData.Valorisation} onChange={e => setFormData({...formData, Valorisation: e.target.value})}
+                        className="w-full bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#00AEEF]/50 focus:ring-1 focus:ring-[#00AEEF]/50 text-sm text-gray-900 dark:text-white"
+                      >
+                        <option value="Quotidienne">Quotidienne</option>
+                        <option value="Hebdomadaire">Hebdomadaire</option>
+                        <option value="Mensuelle">Mensuelle</option>
+                      </select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Risques (1-10)</label>
+                      <input 
+                        type="number" min="1" max="10" required
+                        value={formData.niveau} onChange={e => setFormData({...formData, niveau: e.target.value})}
+                        className="w-full bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#00AEEF]/50 focus:ring-1 focus:ring-[#00AEEF]/50 text-sm text-gray-900 dark:text-white"
+                        placeholder="1"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">VL actuelle</label>
+                      <input 
+                        type="number" step="0.01" required
+                        value={formData.VL} onChange={e => setFormData({...formData, VL: e.target.value})}
+                        className="w-full bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#00AEEF]/50 focus:ring-1 focus:ring-[#00AEEF]/50 text-sm text-gray-900 dark:text-white"
+                        placeholder="1000.00"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Date de VL</label>
+                      <input 
+                        type="date"
+                        value={formData.Date} onChange={e => setFormData({...formData, Date: e.target.value})}
+                        className="w-full bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#00AEEF]/50 focus:ring-1 focus:ring-[#00AEEF]/50 text-sm text-gray-900 dark:text-white"
+                      />
+                    </div>
                   </div>
 
+                  {/* Description */}
+                  <p className="text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 pb-1 border-b border-gray-100 dark:border-white/10">Description</p>
                   <div className="space-y-1.5">
-                    <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Description</label>
                     <textarea 
                       required rows={3}
-                      value={formData.Description} onChange={e => setFormData({...formData, Description: e.target.value})}
+                      value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})}
                       className="w-full bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#00AEEF]/50 focus:ring-1 focus:ring-[#00AEEF]/50 text-sm resize-none text-gray-900 dark:text-white"
                       placeholder="Brève description de la stratégie du fonds..."
                     />
                   </div>
 
+                  {/* Documents */}
+                  <p className="text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 pb-1 border-b border-gray-100 dark:border-white/10">Documents</p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div className="space-y-2">
                         <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Note d'information (PDF)</label>
                         <div className="flex gap-2">
                             <input 
                                 type="text"
-                                value={formData.Note_information}
+                                value={formData.note_information}
                                 className="flex-1 bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2 text-xs"
                                 readOnly
                             />
                             <label className="cursor-pointer bg-gray-100 dark:bg-white/10 hover:bg-gray-200 dark:hover:bg-white/20 px-3 py-2 rounded-xl text-xs font-bold transition-colors">
-                                {isUploading.note ? '...' : 'Choisir'}
-                                <input type="file" accept=".pdf" className="hidden" onChange={(e) => handleUpload(e, 'Note_information')} />
+                                {isUploading.note_information ? '...' : 'Choisir'}
+                                <input type="file" accept=".pdf" className="hidden" onChange={(e) => handleUpload(e, 'note_information')} />
                             </label>
                         </div>
                     </div>
                     
                     <div className="space-y-2">
-                        <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Fiche Signalétique (PDF)</label>
+                        <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Inventaire (PDF)</label>
                         <div className="flex gap-2">
                             <input 
                                 type="text"
-                                value={formData.Fiche_signaletique}
+                                value={formData.inventaire}
                                 className="flex-1 bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2 text-xs"
                                 readOnly
                             />
                             <label className="cursor-pointer bg-gray-100 dark:bg-white/10 hover:bg-gray-200 dark:hover:bg-white/20 px-3 py-2 rounded-xl text-xs font-bold transition-colors">
-                                {isUploading.sheet ? '...' : 'Choisir'}
-                                <input type="file" accept=".pdf" className="hidden" onChange={(e) => handleUpload(e, 'Fiche_signaletique')} />
+                                {isUploading.inventaire ? '...' : 'Choisir'}
+                                <input type="file" accept=".pdf" className="hidden" onChange={(e) => handleUpload(e, 'inventaire')} />
+                            </label>
+                        </div>
+                    </div>
+                    <div className="space-y-2">
+                        <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Bulletin Souscription (PDF)</label>
+                        <div className="flex gap-2">
+                            <input 
+                                type="text"
+                                value={formData.bulletin_souscription}
+                                className="flex-1 bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2 text-xs"
+                                readOnly
+                            />
+                            <label className="cursor-pointer bg-gray-100 dark:bg-white/10 hover:bg-gray-200 dark:hover:bg-white/20 px-3 py-2 rounded-xl text-xs font-bold transition-colors">
+                                {isUploading.bulletin_souscription ? '...' : 'Choisir'}
+                                <input type="file" accept=".pdf" className="hidden" onChange={(e) => handleUpload(e, 'bulletin_souscription')} />
                             </label>
                         </div>
                     </div>
@@ -332,7 +471,7 @@ const Funds = () => {
                     </button>
                     <button 
                       type="submit"
-                      disabled={isLoading || isUploading.note || isUploading.sheet}
+                      disabled={isLoading || isUploading.note_information || isUploading.inventaire || isUploading.bulletin_souscription}
                       className="flex items-center gap-2 bg-gradient-to-r from-[#1A3668] to-[#00AEEF] hover:from-[#152C55] hover:to-[#0095CC] text-white px-6 py-2.5 rounded-xl font-semibold text-sm transition-all shadow-md disabled:opacity-70 pointer-events-auto"
                     >
                       {isLoading ? 'Enregistrement...' : <><Save size={16}/> {editingId ? 'Modifier le Fonds' : 'Enregistrer le Fonds'}</>}
